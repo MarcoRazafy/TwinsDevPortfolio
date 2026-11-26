@@ -5,7 +5,8 @@ export const SITE = {
       Se règle à l'hébergement avec NEXT_PUBLIC_SITE_URL si le domaine change. */
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://twinsdev.ucan-mih.com").replace(/\/$/, ""),
   email: "twinsdev.next@gmail.com",
-  linkedin: "https://www.linkedin.com/in/twinsdev/",
+  /** Page entreprise LinkedIn (pas un profil personnel) : lien du site, du pied de page, de llms.txt et des données structurées. */
+  linkedin: "https://www.linkedin.com/company/twins-dev/",
   github: "",
   /** Ville / zone d'intervention, affichée dans le contact (facultatif). */
   location: "Madagascar",
