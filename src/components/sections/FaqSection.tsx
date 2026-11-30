@@ -35,8 +35,11 @@ export default function FaqSection() {
             </details>
           ))}
         </div>
-        <AskAssistant />
-        <TwinsChatCard />
+        {/* Pour aller plus loin : l'assistant et TwinsChat, côte à côte sur grand écran */}
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <AskAssistant />
+          <TwinsChatCard />
+        </div>
       </div>
     </section>
   );

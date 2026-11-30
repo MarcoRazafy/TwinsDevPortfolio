@@ -193,7 +193,6 @@ export default function ServicesSection() {
               Ce qu&apos;on peut faire <span className="text-glow">pour vous</span>
             </>
           }
-          lede="TwinsDev est une équipe de développeurs web basée à Madagascar : Marco et Loïc. Du site web au serveur, on conçoit, on développe, on héberge et on maintient. Chaque projet est chiffré sur devis, après un premier échange."
         />
 
         {/* ── 01 · Ce qu'on fait ── */}
