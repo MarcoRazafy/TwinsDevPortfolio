@@ -6,7 +6,7 @@ import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme } from "@/lib/twinscha
 import HelpCard, { ARROW, BTN_PRIMARY, BTN_SECONDARY } from "./HelpCard";
 
 /**
- * À côté de l'assistant : TwinsChat, notre messagerie. Téléchargement de l'appli du visiteur (Windows ou Android),
+ * Sous la FAQ : TwinsChat, notre messagerie. Téléchargement de l'appli du visiteur (Windows ou Android),
  * lien vers l'application web, et dans les points clés un lien vers l'appli de l'autre système.
  * iPhone, Mac et Linux (« autre ») reçoivent l'appli Android en principal : elle sert depuis le téléphone.
  */
@@ -17,15 +17,16 @@ export default function TwinsChatCard() {
 
   return (
     <HelpCard
-      index={1}
+      index={0}
       icon={<Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-9" />}
       eyebrow="Messagerie"
       badge="Web · Windows · Android"
       title="TwinsChat"
-      description="Notre messagerie pour parler de votre projet directement avec nous, depuis le navigateur ou l'appli."
+      description="Votre espace d'échange avec TwinsDev pour suivre votre projet. Créez votre compte, puis installez l'appli : c'est encore plus pratique."
       features={[
-        "Échange direct avec Marco et Loïc",
-        "Application web, sans rien installer",
+        "Suivi de votre projet, étape par étape",
+        "Chaque point défini ensemble, pour du sur mesure",
+        "Un compte à créer, et c'est parti",
         <a
           key="autre"
           href={secondaire.href}

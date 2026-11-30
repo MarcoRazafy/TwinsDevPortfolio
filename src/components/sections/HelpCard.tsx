@@ -20,7 +20,8 @@ export const BTN_PRIMARY = `${BTN_BASE} cursor-pointer bg-accent text-[#03140c] 
 export const BTN_SECONDARY = `${BTN_BASE} border border-white/10 bg-white/[0.03] text-accent-strong hover:border-accent/50 hover:bg-accent/[0.08] hover:text-white ${FOCUS}`;
 
 /** Flèche « lien externe » qui glisse au survol du bouton. */
-export const ARROW = "transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5";
+export const ARROW =
+  "transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5";
 
 /* ── Chorégraphie d'entrée : la carte monte, puis son contenu arrive ligne par ligne ── */
 const cardIn: Variants = {
@@ -28,7 +29,13 @@ const cardIn: Variants = {
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: EXPO_OUT, delay: i * 0.12, delayChildren: i * 0.12 + 0.12, staggerChildren: 0.045 },
+    transition: {
+      duration: 0.7,
+      ease: EXPO_OUT,
+      delay: i * 0.12,
+      delayChildren: i * 0.12 + 0.12,
+      staggerChildren: 0.045,
+    },
   }),
 };
 const itemIn: Variants = {
@@ -37,7 +44,12 @@ const itemIn: Variants = {
 };
 const iconIn: Variants = {
   hidden: { opacity: 0, scale: 0.6, rotate: -12 },
-  show: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 260, damping: 18 } },
+  show: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+    transition: { type: "spring", stiffness: 260, damping: 18 },
+  },
 };
 
 type Props = {
@@ -62,11 +74,20 @@ function suivrePointeur(e: PointerEvent<HTMLElement>) {
 }
 
 /**
- * Carte d'aide sous la FAQ (assistant, TwinsChat) : en-tête, titre, description, points clés, puis un pied séparé
- * pour les boutons, aligné en bas. Entrée au défilement (une fois), élévation, halo et anneau lumineux au survol ;
+ * Carte d'aide sous la FAQ (TwinsChat) : en-tête, titre, description, points clés, puis un pied séparé
+ * pour les boutons. Entrée au défilement (une fois), élévation, halo et anneau lumineux au survol ;
  * rien ne bouge si le visiteur réduit les animations.
  */
-export default function HelpCard({ index, icon, eyebrow, badge, title, description, features, actions }: Props) {
+export default function HelpCard({
+  index,
+  icon,
+  eyebrow,
+  badge,
+  title,
+  description,
+  features,
+  actions,
+}: Props) {
   const reduce = useReducedMotion() ?? false;
 
   return (
@@ -83,7 +104,10 @@ export default function HelpCard({ index, icon, eyebrow, badge, title, descripti
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(460px circle at var(--x, 50%) var(--y, 0px), rgba(74,222,128,0.08), transparent 60%)" }}
+        style={{
+          background:
+            "radial-gradient(460px circle at var(--x, 50%) var(--y, 0px), rgba(74,222,128,0.08), transparent 60%)",
+        }}
       />
       <span
         aria-hidden
@@ -93,12 +117,19 @@ export default function HelpCard({ index, icon, eyebrow, badge, title, descripti
       <div className="relative flex flex-1 flex-col p-6 sm:p-8">
         {/* En-tête : icône (anneau qui tourne au survol) et badge */}
         <div className="flex items-start justify-between gap-4">
-          <motion.span variants={iconIn} aria-hidden className="relative grid h-14 w-14 shrink-0 overflow-hidden rounded-2xl p-[1.5px]">
+          <motion.span
+            variants={iconIn}
+            aria-hidden
+            className="relative grid h-14 w-14 shrink-0 overflow-hidden rounded-2xl p-[1.5px]"
+          >
             <span className="absolute inset-[-60%] bg-[conic-gradient(from_0deg,transparent_0deg,rgba(74,222,128,0.85)_70deg,transparent_140deg)] opacity-0 transition-opacity duration-500 group-hover:opacity-100 motion-safe:animate-[spin_3.5s_linear_infinite]" />
             <span className="absolute inset-0 rounded-2xl border border-white/[0.06]" />
             <span
               className="relative grid h-full w-full place-items-center rounded-[14.5px] text-accent-strong shadow-[inset_3px_3px_8px_rgba(0,0,0,0.6),inset_-3px_-3px_8px_rgba(255,255,255,0.03)]"
-              style={{ background: "radial-gradient(circle at 30% 25%, rgba(74,222,128,0.2), transparent 65%), #0a0f13" }}
+              style={{
+                background:
+                  "radial-gradient(circle at 30% 25%, rgba(74,222,128,0.2), transparent 65%), #0a0f13",
+              }}
             >
               {icon}
             </span>
@@ -111,53 +142,63 @@ export default function HelpCard({ index, icon, eyebrow, badge, title, descripti
           </motion.span>
         </div>
 
-        <motion.p
-          variants={itemIn}
-          className="mt-7 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-strong/85"
-        >
-          {eyebrow}
-        </motion.p>
-        <motion.h4
-          variants={itemIn}
-          className="mt-2 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[1.6rem]"
-        >
-          {title}
-        </motion.h4>
-        <motion.p variants={itemIn} className="mt-3 max-w-[44ch] text-[15px] leading-[1.65] text-muted">
-          {description}
-        </motion.p>
+        {/* Texte à gauche, points clés à droite dès que la carte est assez large */}
+        <div className="mt-7 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-12">
+          <div>
+            <motion.p
+              variants={itemIn}
+              className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-strong/85"
+            >
+              {eyebrow}
+            </motion.p>
+            <motion.h4
+              variants={itemIn}
+              className="mt-2 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[1.6rem]"
+            >
+              {title}
+            </motion.h4>
+            <motion.p
+              variants={itemIn}
+              className="mt-3 max-w-[44ch] text-[15px] leading-[1.65] text-muted"
+            >
+              {description}
+            </motion.p>
+          </div>
 
-        <ul className="mt-6 flex flex-col gap-2.5">
-          {features.map((feature, i) => (
-            <motion.li key={i} variants={itemIn} className="flex items-center gap-3 text-[14px] text-white/80">
-              <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-strong ring-1 ring-accent/25">
-                <Check size={12} strokeWidth={3} />
-              </span>
-              {feature}
-            </motion.li>
-          ))}
-        </ul>
+          <ul className="mt-6 flex flex-col gap-2.5 md:mt-0 md:rounded-2xl md:border md:border-white/[0.06] md:bg-white/[0.02] md:p-5">
+            {features.map((feature, i) => (
+              <motion.li
+                key={i}
+                variants={itemIn}
+                className="flex items-center gap-3 text-[14px] text-white/80"
+              >
+                <span
+                  aria-hidden
+                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-strong ring-1 ring-accent/25"
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+                {feature}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      {/* Pied : les boutons, séparés du contenu, à la même hauteur dans les deux cartes */}
-      <motion.div variants={itemIn} className="relative border-t border-white/[0.06] bg-black/[0.12] px-6 py-5 sm:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">{actions}</div>
+      {/* Pied : les boutons, séparés du contenu */}
+      <motion.div
+        variants={itemIn}
+        className="relative border-t border-white/[0.06] bg-black/[0.12] px-6 py-5 sm:px-8"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {actions}
+        </div>
       </motion.div>
     </motion.article>
   );
 }
 
-/** Point vert « en ligne », avec une onde lente (figée si les animations sont réduites). */
-export function LiveDot() {
-  return (
-    <span aria-hidden className="relative flex h-2 w-2">
-      <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_rgba(74,222,128,0.9)]" />
-    </span>
-  );
-}
-
-/** En-tête du bloc d'aide, au-dessus des deux cartes. */
+/** En-tête du bloc d'aide, au-dessus de la carte TwinsChat. */
 export function HelpHeading() {
   const reduce = useReducedMotion() ?? false;
   return (
@@ -169,11 +210,14 @@ export function HelpHeading() {
       className="mb-8 mt-20 flex flex-col gap-3 sm:mb-10"
     >
       <p className="flex items-center gap-3 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-strong/85">
-        <span aria-hidden className="h-px w-8 bg-gradient-to-r from-accent to-transparent" />
+        <span
+          aria-hidden
+          className="h-px w-8 bg-gradient-to-r from-accent to-transparent"
+        />
         Une autre question ?
       </p>
       <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.6rem,3vw,2.1rem)] font-semibold leading-[1.15] tracking-[-0.025em]">
-        Deux façons d&apos;échanger <span className="text-glow">avec nous</span>
+        Échangeons <span className="text-glow">directement</span>
       </h3>
     </motion.div>
   );
