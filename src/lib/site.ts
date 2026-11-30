@@ -6,7 +6,7 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://twinsdev.ucan-mih.com").replace(/\/$/, ""),
   email: "twinsdev.next@gmail.com",
   /** Page entreprise LinkedIn (pas un profil personnel) : lien du site, du pied de page, de llms.txt et des données structurées. */
-  linkedin: "https://www.linkedin.com/company/twins-dev/",
+  linkedin: "https://www.linkedin.com/company/twins-dev/posts/?feedView=all",
   github: "",
   /** Ville / zone d'intervention, affichée dans le contact (facultatif). */
   location: "Madagascar",
