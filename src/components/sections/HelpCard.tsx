@@ -2,7 +2,6 @@
 
 import type { PointerEvent, ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import { Check } from "lucide-react";
 import { RAISED, SURFACE } from "./neumorphism";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -61,8 +60,8 @@ type Props = {
   badge: ReactNode;
   title: string;
   description: ReactNode;
-  /** Points clés, chacun précédé d'une coche. */
-  features: ReactNode[];
+  /** Petite ligne sous les boutons (facultative). */
+  note?: ReactNode;
   actions: ReactNode;
 };
 
@@ -74,7 +73,7 @@ function suivrePointeur(e: PointerEvent<HTMLElement>) {
 }
 
 /**
- * Carte d'aide sous la FAQ (TwinsChat) : en-tête, titre, description, points clés, puis un pied séparé
+ * Carte d'aide sous la FAQ (TwinsChat) : en-tête, titre, description, puis un pied séparé
  * pour les boutons. Entrée au défilement (une fois), élévation, halo et anneau lumineux au survol ;
  * rien ne bouge si le visiteur réduit les animations.
  */
@@ -85,7 +84,7 @@ export default function HelpCard({
   badge,
   title,
   description,
-  features,
+  note,
   actions,
 }: Props) {
   const reduce = useReducedMotion() ?? false;
@@ -142,47 +141,24 @@ export default function HelpCard({
           </motion.span>
         </div>
 
-        {/* Texte à gauche, points clés à droite dès que la carte est assez large */}
-        <div className="mt-7 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-12">
-          <div>
-            <motion.p
-              variants={itemIn}
-              className="font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-strong/85"
-            >
-              {eyebrow}
-            </motion.p>
-            <motion.h4
-              variants={itemIn}
-              className="mt-2 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[1.6rem]"
-            >
-              {title}
-            </motion.h4>
-            <motion.p
-              variants={itemIn}
-              className="mt-3 max-w-[44ch] text-[15px] leading-[1.65] text-muted"
-            >
-              {description}
-            </motion.p>
-          </div>
-
-          <ul className="mt-6 flex flex-col gap-2.5 md:mt-0 md:rounded-2xl md:border md:border-white/[0.06] md:bg-white/[0.02] md:p-5">
-            {features.map((feature, i) => (
-              <motion.li
-                key={i}
-                variants={itemIn}
-                className="flex items-center gap-3 text-[14px] text-white/80"
-              >
-                <span
-                  aria-hidden
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-strong ring-1 ring-accent/25"
-                >
-                  <Check size={12} strokeWidth={3} />
-                </span>
-                {feature}
-              </motion.li>
-            ))}
-          </ul>
-        </div>
+        <motion.p
+          variants={itemIn}
+          className="mt-7 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-strong/85"
+        >
+          {eyebrow}
+        </motion.p>
+        <motion.h4
+          variants={itemIn}
+          className="mt-2 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[1.6rem]"
+        >
+          {title}
+        </motion.h4>
+        <motion.p
+          variants={itemIn}
+          className="mt-3 max-w-[44ch] text-[15px] leading-[1.65] text-muted"
+        >
+          {description}
+        </motion.p>
       </div>
 
       {/* Pied : les boutons, séparés du contenu */}
@@ -193,6 +169,7 @@ export default function HelpCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {actions}
         </div>
+        {note && <div className="mt-3 text-[12.5px] text-white/50">{note}</div>}
       </motion.div>
     </motion.article>
   );

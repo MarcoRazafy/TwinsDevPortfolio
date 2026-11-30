@@ -37,7 +37,7 @@ export default function FaqSection() {
         </div>
         {/* Pour aller plus loin : TwinsChat, notre messagerie */}
         <HelpHeading />
-        <div className="max-w-[820px]">
+        <div className="max-w-[560px]">
           <TwinsChatCard />
         </div>
       </div>
