@@ -6,8 +6,8 @@ import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme } from "@/lib/twinscha
 import HelpCard, { ARROW, BTN_PRIMARY, BTN_SECONDARY } from "./HelpCard";
 
 /**
- * À côté de « Une autre question ? » : TwinsChat, notre messagerie. Téléchargement de l'appli du visiteur
- * (Windows ou Android), lien vers l'application web, et un lien discret vers l'autre système.
+ * À côté de l'assistant : TwinsChat, notre messagerie. Téléchargement de l'appli du visiteur (Windows ou Android),
+ * lien vers l'application web, et dans les points clés un lien vers l'appli de l'autre système.
  * iPhone, Mac et Linux (« autre ») reçoivent l'appli Android en principal : elle sert depuis le téléphone.
  */
 export default function TwinsChatCard() {
@@ -19,9 +19,22 @@ export default function TwinsChatCard() {
     <HelpCard
       index={1}
       icon={<Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-9" />}
+      eyebrow="Messagerie"
       badge="Web · Windows · Android"
       title="TwinsChat"
-      description="Notre messagerie pour parler de votre projet avec nous, depuis le navigateur ou l'appli."
+      description="Notre messagerie pour parler de votre projet directement avec nous, depuis le navigateur ou l'appli."
+      features={[
+        "Échange direct avec Marco et Loïc",
+        "Application web, sans rien installer",
+        <a
+          key="autre"
+          href={secondaire.href}
+          download={secondaire.fichier}
+          className="rounded-sm underline decoration-white/25 underline-offset-4 transition-colors duration-200 hover:text-accent-strong hover:decoration-accent-strong/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Aussi disponible pour {secondaire.systeme}
+        </a>,
+      ]}
       actions={
         <>
           <a href={principal.href} download={principal.fichier} className={BTN_PRIMARY}>
@@ -34,15 +47,6 @@ export default function TwinsChatCard() {
             <span className="sr-only">(twinschat.ucan-mih.com, nouvel onglet)</span>
           </a>
         </>
-      }
-      note={
-        <a
-          href={secondaire.href}
-          download={secondaire.fichier}
-          className="rounded-md underline-offset-4 transition-colors duration-200 hover:text-white/80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Aussi disponible pour {secondaire.systeme}
-        </a>
       }
     />
   );

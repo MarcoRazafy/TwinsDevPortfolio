@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { FAQ } from "@/lib/faq";
 import AskAssistant from "./AskAssistant";
+import { HelpHeading } from "./HelpCard";
 import SectionHead from "./SectionHead";
 import TwinsChatCard from "./TwinsChatCard";
 
@@ -36,7 +37,8 @@ export default function FaqSection() {
           ))}
         </div>
         {/* Pour aller plus loin : l'assistant et TwinsChat, côte à côte sur grand écran */}
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+        <HelpHeading />
+        <div className="grid gap-6 lg:grid-cols-2">
           <AskAssistant />
           <TwinsChatCard />
         </div>
