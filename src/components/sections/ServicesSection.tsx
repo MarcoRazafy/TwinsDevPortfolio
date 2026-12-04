@@ -10,6 +10,8 @@ import SectionHead from "./SectionHead";
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 const VIEWPORT = { once: true, margin: "-10% 0px" } as const;
 const pad = (n: number) => String(n).padStart(2, "0");
+/** Écran sans survol (téléphone, tablette) : là seulement, un toucher ouvre ou range la feuille. */
+const sansSurvol = () => window.matchMedia("(hover: none)").matches;
 
 /* ── Animations d'entrée (transform + opacity uniquement, jouées une fois) ── */
 const cardIn: Variants = {
@@ -88,16 +90,18 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       viewport={VIEWPORT}
       tabIndex={0}
       data-ouvert={ouvert}
-      onClick={() => setOuvert((o) => !o)}
+      onClick={() => {
+        if (sansSurvol()) setOuvert((o) => !o);
+      }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          setOuvert((o) => !o);
+          if (sansSurvol()) setOuvert((o) => !o);
         }
       }}
       aria-labelledby={`service-${service.slug}`}
       style={{ "--accent-card": service.accent } as CSSProperties}
-      className="group relative h-[340px] cursor-pointer rounded-[28px] outline-none [perspective:1100px] [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070c]"
+      className="group relative h-[340px] rounded-[28px] outline-none [perspective:1100px] [-webkit-tap-highlight-color:transparent] [@media(hover:none)]:cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070c]"
     >
       {/* Fond du dossier, avec son onglet et ses trois points */}
       <div aria-hidden className={`absolute inset-x-0 bottom-0 top-[104px] rounded-[26px] bg-[#0a0e12] ${RAISED}`}>
