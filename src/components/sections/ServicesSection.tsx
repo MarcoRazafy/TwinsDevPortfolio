@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
 import Image from "next/image";
 import { ChevronUp } from "lucide-react";
 import { SERVICES, SPECIALTIES, STEPS, type Service, type Specialty } from "@/lib/services";
@@ -218,49 +227,65 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
   );
 }
 
-/** Position d'une spécialité sur le cercle (en % du carré), la première en haut. */
-function surLeCercle(i: number, total: number) {
-  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / total;
-  const cos = Math.cos(angle);
-  return {
-    left: `${(50 + 41 * cos).toFixed(3)}%`,
-    top: `${(50 + 41 * Math.sin(angle)).toFixed(3)}%`,
-    // Le titre s'ouvre vers l'intérieur du cercle ; en haut (ou en bas), des deux côtés à la fois
-    sens: Math.abs(cos) < 0.01 ? "centre" : cos > 0 ? "gauche" : "droite",
-  };
+type Sens = "centre" | "gauche" | "droite";
+
+/** Le titre s'ouvre vers l'intérieur du cercle ; près du haut ou du bas, des deux côtés à la fois. */
+function sensPour(angle: number): Sens {
+  const cos = Math.cos((angle * Math.PI) / 180);
+  return Math.abs(cos) < 0.3 ? "centre" : cos > 0 ? "gauche" : "droite";
 }
 
 /**
- * Une spécialité sur le cercle : seule l'icône ronde est visible ; au survol (ou au focus clavier, ou d'un
- * toucher sur téléphone) une pilule s'ouvre depuis l'icône et dévoile le titre.
+ * Une spécialité sur le cercle qui tourne : seule l'icône ronde est visible ; au survol (ou au focus clavier,
+ * ou d'un toucher sur téléphone) le cercle s'arrête et une pilule s'ouvre depuis l'icône pour dévoiler le titre.
  */
 function SpecialtyOrbit({
   item,
   index,
   total,
+  rotation,
   ouverte,
   basculer,
+  survol,
 }: {
   item: Specialty;
   index: number;
   total: number;
+  rotation: MotionValue<number>;
   ouverte: boolean;
   basculer: () => void;
+  survol: (actif: boolean) => void;
 }) {
   const Icon = item.icon;
-  const { left, top, sens } = surLeCercle(index, total);
+  const depart = -90 + (index * 360) / total; // la première en haut
+  const angle = () => depart + rotation.get();
+  const left = useTransform(rotation, (r) => `${(50 + 41 * Math.cos(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
+  const top = useTransform(rotation, (r) => `${(50 + 41 * Math.sin(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
+  const [sens, setSens] = useState<Sens>(() => sensPour(depart));
+  const entrer = () => {
+    setSens(sensPour(angle()));
+    survol(true);
+  };
+
   return (
     <motion.li
       variants={orbitIn}
       custom={index}
-      style={{ left, top, "--accent-card": "#22c55e" } as CSSProperties}
+      style={{ left, top, ["--accent-card" as string]: "#22c55e" }}
       className="absolute z-0 h-0 w-0 has-[:hover]:z-20 has-[:focus-visible]:z-20 has-[[data-ouvert=true]]:z-20"
     >
       <div
         tabIndex={0}
         data-ouvert={ouverte}
+        onPointerEnter={entrer}
+        onPointerLeave={() => survol(false)}
+        onFocus={entrer}
+        onBlur={() => survol(false)}
         onClick={() => {
-          if (sansSurvol()) basculer();
+          if (sansSurvol()) {
+            setSens(sensPour(angle()));
+            basculer();
+          }
         }}
         className={`group absolute top-0 flex -translate-y-1/2 items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow] duration-300 [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] [@media(hover:none)]:cursor-pointer ${
           sens === "centre"
@@ -285,6 +310,15 @@ function SpecialtyOrbit({
 /** Panneau « Nos spécialités » : titre et liste des spécialités, au milieu. */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
   const [ouverte, setOuverte] = useState<number | null>(null);
+  // Le cercle fait un tour par minute ; il s'arrête quand une spécialité est survolée ou ouverte
+  const rotation = useMotionValue(0);
+  const survolee = useRef(false);
+  const cercle = useRef<HTMLDivElement>(null);
+  const visible = useInView(cercle);
+  useAnimationFrame((_, delta) => {
+    if (reduce || !visible || survolee.current || ouverte !== null) return;
+    rotation.set((rotation.get() + delta * 0.006) % 360);
+  });
   return (
     <motion.div
       variants={panelIn}
@@ -311,7 +345,7 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
           Nos spécialités
         </Kicker>
         {/* Les icônes en cercle autour du logo */}
-        <div className="relative mx-auto aspect-square w-full max-w-[500px]">
+        <div ref={cercle} className="relative mx-auto aspect-square w-full max-w-[500px]">
           <div aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-white/[0.09]" />
           <div
             aria-hidden
@@ -329,8 +363,12 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
                 item={s}
                 index={i}
                 total={SPECIALTIES.length}
+                rotation={rotation}
                 ouverte={ouverte === i}
                 basculer={() => setOuverte((o) => (o === i ? null : i))}
+                survol={(actif) => {
+                  survolee.current = actif;
+                }}
               />
             ))}
           </ul>
