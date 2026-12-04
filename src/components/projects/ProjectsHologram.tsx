@@ -193,7 +193,17 @@ export default function ProjectsHologram({ projects, categories }: Props) {
     let frontKey: string | null = null;
     const size = { w: 0, h: 0, dpr: 1, r: 0, rx: 0, ry: 0 };
 
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: "120px" });
+    // Hors écran, la boucle s'arrête tout à fait (aucune image demandée au navigateur) ; elle repart au retour
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) {
+          last = 0;
+          raf = requestAnimationFrame(frame);
+        }
+      },
+      { rootMargin: "120px" },
+    );
     io.observe(stage);
 
     const resize = () => {
@@ -227,12 +237,16 @@ export default function ProjectsHologram({ projects, categories }: Props) {
     type Placed = { key: string; x: number; y: number; depth: number; k: number };
 
     const frame = (ts: number) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(frame);
       const dt = last ? Math.min(ts - last, 50) : 16;
       last = ts;
       clock.current = ts;
-      // Hors écran, ou scène pas encore mesurée (section masquée) : rien à dessiner
-      if (!visible || size.w < 40 || size.h < 40) return;
+      // Scène pas encore mesurée (section masquée) : rien à dessiner
+      if (size.w < 40 || size.h < 40) return;
 
       const { autoplay: moving, reduce: still, category: chosen } = live.current;
       const { w, h, dpr, r, rx, ry } = size;

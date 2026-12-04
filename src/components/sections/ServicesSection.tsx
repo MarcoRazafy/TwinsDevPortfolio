@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
   motion,
-  useAnimationFrame,
   useInView,
   useMotionValue,
   useReducedMotion,
@@ -394,10 +393,21 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
   const [liee, setLiee] = useState<number | null>(null);
   const cercle = useRef<HTMLDivElement>(null);
   const visible = useInView(cercle);
-  useAnimationFrame((_, delta) => {
-    if (estTelephone || reduce || !visible || survolee.current || ouverte !== null) return;
-    rotation.set((rotation.get() + delta * 0.006) % 360);
-  });
+  const tourne = !estTelephone && !reduce && visible && ouverte === null;
+  useEffect(() => {
+    // La boucle n'existe que lorsque le cercle tourne : hors écran, sur téléphone ou spécialité ouverte, rien ne s'exécute
+    if (!tourne) return;
+    let raf = 0;
+    let avant = 0;
+    const pas = (ts: number) => {
+      raf = requestAnimationFrame(pas);
+      const delta = avant ? Math.min(ts - avant, 50) : 0;
+      avant = ts;
+      if (!survolee.current) rotation.set((rotation.get() + delta * 0.006) % 360);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+  }, [tourne, rotation]);
   return (
     <motion.div
       variants={panelIn}

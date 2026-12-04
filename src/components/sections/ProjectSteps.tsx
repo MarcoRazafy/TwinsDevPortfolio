@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useInView, type Variants } from "motion/react";
 import { STEPS } from "@/lib/services";
 
@@ -42,6 +42,16 @@ const remplissageAnim: Variants = {
   cache: (i: number) => ({ clipPath: "inset(100% 0% 0% 0%)", y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
   visible: { clipPath: "inset(0% 0% 0% 0%)", y: 0, transition: { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.15 } },
 };
+
+/* Grand écran (flèche horizontale) ou non (flèche verticale) : seul le reflet de la flèche affichée est animé */
+const GRAND_ECRAN = "(min-width: 1024px)";
+const suivreGrandEcran = (alerter: () => void) => {
+  const mq = window.matchMedia(GRAND_ECRAN);
+  mq.addEventListener("change", alerter);
+  return () => mq.removeEventListener("change", alerter);
+};
+const useGrandEcran = () =>
+  useSyncExternalStore(suivreGrandEcran, () => window.matchMedia(GRAND_ECRAN).matches, () => false);
 
 /* Position de départ des éléments : un peu plus bas, flous */
 const DEPART = { opacity: 0, y: 16, filter: "blur(8px)" };
@@ -135,6 +145,9 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
   // Nombre d'éléments affichés (0 à total) et phase d'effacement
   const [affiches, setAffiches] = useState(0);
   const [efface, setEfface] = useState(false);
+  const grand = useGrandEcran();
+  // Le reflet ne tourne que si la partie est à l'écran
+  const reflet = !reduce && aLEcran;
 
   useEffect(() => {
     if (reduce) return;
@@ -165,10 +178,10 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
     <div ref={zone} className="relative isolate">
       {/* La flèche couvre tout le déroulé */}
       <div className="absolute -inset-x-2 -inset-y-6 -z-10 hidden lg:block">
-        <Fleche progression={progression} vertical={false} anime={!reduce} />
+        <Fleche progression={progression} vertical={false} anime={reflet && grand} />
       </div>
       <div className="absolute -inset-x-4 -inset-y-4 -z-10 lg:hidden">
-        <Fleche progression={progression} vertical anime={!reduce} />
+        <Fleche progression={progression} vertical anime={reflet && !grand} />
       </div>
 
       <ol className="grid gap-8 px-5 pb-28 pt-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6 lg:py-14 lg:pl-8 lg:pr-24">

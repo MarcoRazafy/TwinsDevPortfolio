@@ -257,11 +257,15 @@ export default function DispersionBackground({ state }: BackgroundProps) {
     };
     // Accueil sorti de l'écran (on fait défiler le site) : l'animation s'arrête, elle reprend au retour
     let onScreen = true;
-    const visibility = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (onScreen) start();
-      else stop();
-    });
+    // Marge de -1 px : un accueil qui touche juste le haut de l'écran (arrivée par un lien d'ancre) compte comme sorti
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) start();
+        else stop();
+      },
+      { rootMargin: "-1px 0px" },
+    );
     visibility.observe(root);
 
     api.current = {
