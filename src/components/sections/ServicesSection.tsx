@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
   motion,
   useAnimationFrame,
@@ -227,6 +227,38 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
   );
 }
 
+/** Vrai sur un écran de téléphone (moins de 640 px de large) ; faux pendant le rendu serveur. */
+const TELEPHONE = "(max-width: 639px)";
+function useEstTelephone() {
+  return useSyncExternalStore(
+    (changer) => {
+      const mq = window.matchMedia(TELEPHONE);
+      mq.addEventListener("change", changer);
+      return () => mq.removeEventListener("change", changer);
+    },
+    () => window.matchMedia(TELEPHONE).matches,
+    () => false,
+  );
+}
+
+/** Une spécialité sur téléphone : ligne en relief, icône dans le carré vert et titre, sans animation. */
+function SpecialtyRow({ item }: { item: Specialty }) {
+  const Icon = item.icon;
+  return (
+    <li
+      style={{ "--accent-card": "#22c55e" } as CSSProperties}
+      className={`flex items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 ${SURFACE} ${RAISED_SM}`}
+    >
+      <Chip className="h-9 w-9 rounded-xl">
+        <Icon size={18} strokeWidth={2.2} aria-hidden />
+      </Chip>
+      <h3 className="min-w-0 font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-snug text-white/85">
+        {item.title}
+      </h3>
+    </li>
+  );
+}
+
 /**
  * Une spécialité sur le cercle qui tourne : seule l'icône ronde est visible ; au survol (ou au focus clavier,
  * ou d'un toucher sur téléphone) le cercle s'arrête et une pilule s'ouvre depuis l'icône pour dévoiler le titre.
@@ -316,13 +348,14 @@ function SpecialtyOrbit({
 /** Panneau « Nos spécialités » : titre et liste des spécialités, au milieu. */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
   const [ouverte, setOuverte] = useState<number | null>(null);
+  const estTelephone = useEstTelephone();
   // Le cercle fait un tour par minute ; il s'arrête quand une spécialité est survolée ou ouverte
   const rotation = useMotionValue(0);
   const survolee = useRef(false);
   const cercle = useRef<HTMLDivElement>(null);
   const visible = useInView(cercle);
   useAnimationFrame((_, delta) => {
-    if (reduce || !visible || survolee.current || ouverte !== null) return;
+    if (estTelephone || reduce || !visible || survolee.current || ouverte !== null) return;
     rotation.set((rotation.get() + delta * 0.006) % 360);
   });
   return (
@@ -351,39 +384,50 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
         <Kicker index="02" className="justify-center">
           Nos spécialités
         </Kicker>
-        {/* Les icônes en cercle autour du logo */}
-        <div ref={cercle} className="relative mx-auto aspect-square w-full max-w-[500px]">
-          <div aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-white/[0.09]" />
-          <div
-            aria-hidden
-            className="absolute inset-[9%] animate-[spin_36s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(74,222,128,0.5)_40deg,transparent_80deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-1.5px),#000_calc(100%-1px))] motion-reduce:animate-none"
-          />
-          <div aria-hidden className={`absolute inset-[31%] grid place-items-center rounded-full ${SURFACE} ${RAISED}`}>
-            <div className={`grid h-[78%] w-[78%] place-items-center rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.16),transparent_70%)] ${INSET}`}>
-              <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[46%] drop-shadow-[0_0_14px_rgba(34,197,94,0.35)]" />
-            </div>
-          </div>
-          <ul>
-            {SPECIALTIES.map((s, i) => (
-              <SpecialtyOrbit
-                key={s.title}
-                item={s}
-                index={i}
-                total={SPECIALTIES.length}
-                rotation={rotation}
-                ouverte={ouverte === i}
-                basculer={() => setOuverte((o) => (o === i ? null : i))}
-                survol={(actif) => {
-                  survolee.current = actif;
-                }}
-              />
+        {estTelephone ? (
+          /* Sur téléphone : une simple liste, sans animation */
+          <ul className="flex flex-col gap-3">
+            {SPECIALTIES.map((s) => (
+              <SpecialtyRow key={s.title} item={s} />
             ))}
           </ul>
-        </div>
-        <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
-          <span className="[@media(hover:none)]:hidden">Survolez une icône</span>
-          <span className="hidden [@media(hover:none)]:inline">Touchez une icône</span>
-        </p>
+        ) : (
+          <>
+            {/* Les icônes en cercle autour du logo */}
+            <div ref={cercle} className="relative mx-auto aspect-square w-full max-w-[500px]">
+              <div aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-white/[0.09]" />
+              <div
+                aria-hidden
+                className="absolute inset-[9%] animate-[spin_36s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(74,222,128,0.5)_40deg,transparent_80deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-1.5px),#000_calc(100%-1px))] motion-reduce:animate-none"
+              />
+              <div aria-hidden className={`absolute inset-[31%] grid place-items-center rounded-full ${SURFACE} ${RAISED}`}>
+                <div className={`grid h-[78%] w-[78%] place-items-center rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.16),transparent_70%)] ${INSET}`}>
+                  <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[46%] drop-shadow-[0_0_14px_rgba(34,197,94,0.35)]" />
+                </div>
+              </div>
+              <ul>
+                {SPECIALTIES.map((s, i) => (
+                  <SpecialtyOrbit
+                    key={s.title}
+                    item={s}
+                    index={i}
+                    total={SPECIALTIES.length}
+                    rotation={rotation}
+                    ouverte={ouverte === i}
+                    basculer={() => setOuverte((o) => (o === i ? null : i))}
+                    survol={(actif) => {
+                      survolee.current = actif;
+                    }}
+                  />
+                ))}
+              </ul>
+            </div>
+            <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
+              <span className="[@media(hover:none)]:hidden">Survolez une icône</span>
+              <span className="hidden [@media(hover:none)]:inline">Touchez une icône</span>
+            </p>
+          </>
+        )}
       </div>
     </motion.div>
   );
