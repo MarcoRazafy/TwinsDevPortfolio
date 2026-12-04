@@ -227,14 +227,6 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
   );
 }
 
-type Sens = "centre" | "gauche" | "droite";
-
-/** Le titre s'ouvre vers l'intérieur du cercle ; près du haut ou du bas, des deux côtés à la fois. */
-function sensPour(angle: number): Sens {
-  const cos = Math.cos((angle * Math.PI) / 180);
-  return Math.abs(cos) < 0.3 ? "centre" : cos > 0 ? "gauche" : "droite";
-}
-
 /**
  * Une spécialité sur le cercle qui tourne : seule l'icône ronde est visible ; au survol (ou au focus clavier,
  * ou d'un toucher sur téléphone) le cercle s'arrête et une pilule s'ouvre depuis l'icône pour dévoiler le titre.
@@ -258,13 +250,31 @@ function SpecialtyOrbit({
 }) {
   const Icon = item.icon;
   const depart = -90 + (index * 360) / total; // la première en haut
-  const angle = () => depart + rotation.get();
   const left = useTransform(rotation, (r) => `${(50 + 41 * Math.cos(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
   const top = useTransform(rotation, (r) => `${(50 + 41 * Math.sin(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
-  const [sens, setSens] = useState<Sens>(() => sensPour(depart));
+  const pilule = useRef<HTMLDivElement>(null);
+  const titre = useRef<HTMLSpanElement>(null);
+  const [actif, setActif] = useState(false);
+  // Le titre s'ouvre toujours à droite de l'icône ; si la place manque au bord du panneau,
+  // la pilule glisse vers la gauche juste ce qu'il faut pour rester entière
+  const [decalage, setDecalage] = useState(0);
+  const mesurer = () => {
+    const el = pilule.current;
+    const cadre = el?.closest("[data-orbite-cadre]")?.getBoundingClientRect();
+    if (!el || !cadre || !titre.current) return;
+    const bordGauche = el.getBoundingClientRect().left;
+    const largeur = el.offsetWidth + titre.current.offsetWidth + 28; // icône + titre + marges du titre
+    const deborde = bordGauche + largeur - (cadre.right - 12);
+    setDecalage(deborde > 0 ? -Math.min(deborde, bordGauche - cadre.left - 12) : 0);
+  };
   const entrer = () => {
-    setSens(sensPour(angle()));
+    mesurer();
+    setActif(true);
     survol(true);
+  };
+  const sortir = () => {
+    setActif(false);
+    survol(false);
   };
 
   return (
@@ -275,32 +285,28 @@ function SpecialtyOrbit({
       className="absolute z-0 h-0 w-0 has-[:hover]:z-20 has-[:focus-visible]:z-20 has-[[data-ouvert=true]]:z-20"
     >
       <div
+        ref={pilule}
         tabIndex={0}
         data-ouvert={ouverte}
         onPointerEnter={entrer}
-        onPointerLeave={() => survol(false)}
+        onPointerLeave={sortir}
         onFocus={entrer}
-        onBlur={() => survol(false)}
+        onBlur={sortir}
         onClick={() => {
           if (sansSurvol()) {
-            setSens(sensPour(angle()));
+            if (!ouverte) mesurer();
             basculer();
           }
         }}
-        className={`group absolute top-0 flex -translate-y-1/2 items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow] duration-300 [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] [@media(hover:none)]:cursor-pointer ${
-          sens === "centre"
-            ? "left-0 -translate-x-1/2"
-            : sens === "gauche"
-              ? "right-0 translate-x-[26px] flex-row-reverse sm:translate-x-[28px]"
-              : "left-0 -translate-x-[26px] sm:-translate-x-[28px]"
-        }`}
+        style={{ marginLeft: actif || ouverte ? decalage : 0 }}
+        className="group absolute top-0 flex -translate-y-1/2 items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] left-0 -translate-x-[26px] [@media(hover:none)]:cursor-pointer sm:-translate-x-[28px]"
       >
         <Chip className="h-11 w-11 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-10px_var(--accent-card),0_0_0_5px_rgba(12,17,22,0.9)] sm:h-12 sm:w-12">
           <Icon size={19} strokeWidth={2.2} aria-hidden className="transition-transform duration-300 group-hover:scale-110" />
         </Chip>
         <h3 className="max-w-0 overflow-hidden font-[family-name:var(--font-display)] text-[13.5px] font-semibold text-white opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-w-[18rem] group-hover:px-3.5 group-hover:opacity-100 group-focus-visible:max-w-[18rem] group-focus-visible:px-3.5 group-focus-visible:opacity-100 group-data-[ouvert=true]:max-w-[18rem] group-data-[ouvert=true]:px-3.5 group-data-[ouvert=true]:opacity-100 motion-reduce:transition-none sm:text-[14.5px]">
           {/* Largeur fixée : le texte ne se recompose pas pendant l'ouverture ; sur téléphone, deux lignes au plus */}
-          <span className="block w-max max-w-[12.5rem] leading-tight sm:max-w-none sm:whitespace-nowrap">{item.title}</span>
+          <span ref={titre} className="block w-max max-w-[12.5rem] leading-tight sm:max-w-none sm:whitespace-nowrap">{item.title}</span>
         </h3>
       </div>
     </motion.li>
@@ -325,6 +331,7 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={VIEWPORT}
+      data-orbite-cadre
       className="relative isolate overflow-hidden rounded-[32px] border border-white/10 bg-[#070a10] p-6 sm:p-8 lg:p-12"
     >
       {/* Lueurs, trame et reflet qui balaie le panneau une seule fois */}
