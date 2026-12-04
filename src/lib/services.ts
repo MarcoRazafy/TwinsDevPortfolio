@@ -104,7 +104,7 @@ export const SPECIALTIES: Specialty[] = [
   },
   {
     icon: ShieldCheck,
-    title: "Sécurisation (application et serveur)",
+    title: "Sécurisation",
     text: "HTTPS, pare-feu, accès limités, mots de passe chiffrés, sauvegardes et mises à jour suivies.",
   },
   {
