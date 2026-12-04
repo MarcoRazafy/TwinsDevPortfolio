@@ -76,7 +76,7 @@ function Chip({ children, className }: { children: ReactNode; className: string 
 function ServiceCard({ service, index, reduce }: { service: Service; index: number; reduce: boolean }) {
   const Icon = service.icon;
   const [ouvert, setOuvert] = useState(false);
-  const sortie = "group-hover:-translate-y-[96px] group-focus-visible:-translate-y-[96px] group-data-[ouvert=true]:-translate-y-[96px]";
+  const sortie = "group-hover:-translate-y-[124px] group-focus-visible:-translate-y-[124px] group-data-[ouvert=true]:-translate-y-[124px]";
   const incline =
     "group-hover:[transform:rotateX(-12deg)] group-focus-visible:[transform:rotateX(-12deg)] group-data-[ouvert=true]:[transform:rotateX(-12deg)]";
   const mouvement = "duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none";
@@ -113,15 +113,55 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
         </span>
       </div>
 
-      {/* Feuille rangée dans le dossier : la description du service */}
+      {/* Carte rangée dans le dossier, façon carte bancaire : puce, sans contact, marque en coin, description */}
       <div
-        className={`absolute inset-x-[7%] top-[112px] h-[210px] rounded-[16px] border border-white/[0.07] bg-[#141b21] px-4 pb-4 pt-3.5 shadow-[0_-8px_20px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] transition-transform ${mouvement} ${sortie}`}
+        className={`absolute inset-x-[7%] top-[112px] flex h-[210px] flex-col overflow-hidden rounded-[16px] border border-white/[0.08] bg-[linear-gradient(140deg,#1c242b_0%,#11171c_55%,#0b1014_100%)] px-4 pb-4 pt-3 shadow-[0_-10px_24px_-10px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.07)] transition-transform ${mouvement} ${sortie}`}
       >
-        <span aria-hidden className="mb-2.5 flex items-center gap-1.5">
-          <span className="h-1 w-8 rounded-full shadow-[0_0_8px_var(--accent-card)]" style={{ background: "var(--accent-card)" }} />
-          <span className="h-1 w-4 rounded-full bg-white/10" />
+        {/* Décor : ondes et trame de points */}
+        <svg aria-hidden viewBox="0 0 300 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+          {[0, 10, 20, 30, 40].map((d) => (
+            <path
+              key={d}
+              d={`M-10 ${70 + d}C60 ${20 + d} 120 ${130 + d} 190 ${70 + d}S290 ${10 + d} 320 ${50 + d}`}
+              fill="none"
+              stroke="white"
+              strokeOpacity={0.045}
+              strokeWidth={1}
+            />
+          ))}
+        </svg>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1.3px)] [background-size:7px_7px] [mask-image:linear-gradient(to_bottom,transparent_35%,#000)]"
+        />
+
+        {/* Marque en coin, dans un arc clair */}
+        <span aria-hidden className="absolute right-0 top-0 h-[54px] w-[124px] rounded-bl-[54px] bg-white/[0.07]" />
+        <span
+          aria-hidden
+          className="absolute right-0 top-0 flex h-[46px] w-[112px] items-center justify-end rounded-bl-[46px] bg-[linear-gradient(135deg,#f4f7f8,#cfd8dc)] pr-3.5 font-[family-name:var(--font-display)] text-[14px] font-bold italic tracking-[-0.02em] text-[#0b1014]"
+        >
+          TwinsDev
         </span>
-        <p className="text-[14px] leading-[1.55] text-muted">{service.pitch}</p>
+
+        {/* Puce dorée et symbole sans contact */}
+        <span aria-hidden className="relative flex items-center gap-2">
+          <span className="relative h-[21px] w-[28px] overflow-hidden rounded-[5px] bg-[linear-gradient(135deg,#f6dc85,#c79a35)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
+            <span className="absolute inset-y-0 left-1/2 w-px bg-black/20" />
+            <span className="absolute inset-x-0 top-1/3 h-px bg-black/20" />
+            <span className="absolute inset-x-0 top-2/3 h-px bg-black/20" />
+          </span>
+          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="var(--accent-card)" strokeWidth={1.6} strokeLinecap="round">
+            <path d="M5 4.5a5 5 0 0 1 0 7" />
+            <path d="M8 2.5a8 8 0 0 1 0 11" opacity={0.75} />
+            <path d="M11 1a11 11 0 0 1 0 14" opacity={0.5} />
+          </svg>
+        </span>
+
+        <p className="relative mt-4 text-[13.5px] leading-[1.5] text-white/75">{service.pitch}</p>
+        <span aria-hidden className="relative mt-2.5 font-mono text-[11px] tracking-[0.28em] text-white/30">
+          •••• •••• •••• {pad(index + 1)}
+        </span>
       </div>
 
       {/* Face avant du dossier : numéro et flèche aux coins du haut, icône au centre, titre dessous */}
