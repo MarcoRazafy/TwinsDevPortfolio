@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, type Variants } from "motion/react";
+import { ClipboardList, Code2, MessagesSquare, Presentation, Rocket, type LucideIcon } from "lucide-react";
 import { STEPS } from "@/lib/services";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -33,6 +34,24 @@ const texteAnim: Variants = {
   }),
   visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease: EXPO_OUT } },
 };
+/* Une icône par étape : échange, analyse et plan, exécution, reporting, livraison */
+const ICONES: LucideIcon[] = [MessagesSquare, ClipboardList, Code2, Presentation, Rocket];
+
+/* Grand numéro : le contour apparaît, puis le vert monte de bas en haut (masque qui se lève) */
+const contourAnim: Variants = {
+  cache: (i: number) => ({ opacity: 0, y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EXPO_OUT } },
+};
+const remplissageAnim: Variants = {
+  cache: (i: number) => ({ clipPath: "inset(100% 0% 0% 0%)", y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
+  visible: { clipPath: "inset(0% 0% 0% 0%)", y: 0, transition: { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.15 } },
+};
+/* Icône : arrive avec un ressort, légèrement tournée */
+const iconeAnim: Variants = {
+  cache: (i: number) => ({ opacity: 0, scale: 0.6, rotate: -12, transition: { duration: 0.35, ease: EXPO_IN, delay: i * 0.06 } }),
+  visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 320, damping: 18, delay: 0.3 } },
+};
+
 /* Position de départ des éléments : un peu plus bas, flous */
 const DEPART = { opacity: 0, y: 16, filter: "blur(8px)" };
 
@@ -167,44 +186,56 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
           const titreVu = vu(i * 2);
           const texteVu = vu(i * 2 + 1);
           return (
-            <li key={step.title} className="relative flex flex-col gap-3 pt-5">
-              {/* Trait de l'étape : gris, puis rempli de vert quand sa description est affichée */}
-              <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-white/[0.12]" />
-              <motion.span
-                aria-hidden
-                className="absolute inset-x-0 top-0 h-0.5 origin-left rounded-full bg-gradient-to-r from-accent to-teal-300 shadow-[0_0_12px_rgba(34,197,94,0.7)]"
-                initial={false}
-                animate={{ scaleX: texteVu ? 1 : 0 }}
-                transition={{ duration: texteVu ? 0.9 : 0.5, ease: texteVu ? EXPO_OUT : EXPO_IN }}
-              />
-              {/* Point de l'étape : s'allume avec le titre ; l'étape en cours pulse */}
-              <motion.span
-                aria-hidden
-                className="absolute -top-[5px] left-0 h-3 w-3 rounded-full shadow-[0_0_0_5px_#05070c]"
-                initial={false}
-                animate={{
-                  backgroundColor: titreVu ? "#22c55e" : "#1f2a2f",
-                  boxShadow: titreVu
-                    ? "0 0 0 5px #05070c, 0 0 18px rgba(34,197,94,0.85)"
-                    : "0 0 0 5px #05070c, 0 0 0 rgba(34,197,94,0)",
-                }}
-                transition={{ duration: 0.5 }}
-              >
-                {!reduce && titreVu && i === enCours && affiches < total && (
-                  <span className="absolute inset-0 animate-ping rounded-full bg-accent/70" />
-                )}
-              </motion.span>
+            <li key={step.title} className="relative flex flex-col gap-3">
+              {/* En-tête : grand numéro qui se remplit de vert comme un liquide, et l'icône de l'étape */}
+              <div aria-hidden className="flex h-[64px] items-center gap-3">
+                <span className="relative">
+                <motion.span
+                  className="block font-[family-name:var(--font-display)] text-[64px] font-bold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_rgba(74,222,128,0.45)]"
+                  custom={i}
+                  initial={reduce ? false : "cache"}
+                  animate={titreVu ? "visible" : "cache"}
+                  variants={contourAnim}
+                >
+                  {pad(i + 1)}
+                </motion.span>
+                <motion.span
+                  className="absolute left-0 top-0 bg-gradient-to-b from-[#bbf7d0] via-[#4ade80] to-[#0f766e] bg-clip-text font-[family-name:var(--font-display)] text-[64px] font-bold leading-none tracking-[-0.05em] text-transparent"
+                  custom={i}
+                  initial={reduce ? false : "cache"}
+                  animate={titreVu ? "visible" : "cache"}
+                  variants={remplissageAnim}
+                >
+                  {pad(i + 1)}
+                </motion.span>
+                </span>
+                <motion.span
+                  className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-[#08120f]/80 text-accent-strong shadow-[0_10px_26px_-12px_rgba(34,197,94,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm"
+                  custom={i}
+                  initial={reduce ? false : "cache"}
+                  animate={titreVu ? "visible" : "cache"}
+                  variants={iconeAnim}
+                >
+                  {(() => {
+                    const Icone = ICONES[i];
+                    return <Icone size={20} strokeWidth={2} />;
+                  })()}
+                  {/* L'étape en cours émet une onde */}
+                  {!reduce && titreVu && i === enCours && affiches < total && (
+                    <span className="absolute inset-0 animate-ping rounded-2xl border border-accent/40 [animation-duration:1.6s]" />
+                  )}
+                </motion.span>
+              </div>
 
-              <motion.div
-                className="flex flex-col gap-3"
+              <motion.h3
+                className="font-[family-name:var(--font-display)] text-[1.08rem] font-semibold"
                 custom={i}
                 initial={reduce ? false : DEPART}
                 animate={titreVu ? "visible" : "cache"}
                 variants={titreAnim}
               >
-                <span className="font-mono text-[12.5px] text-accent">{pad(i + 1)}</span>
-                <h3 className="font-[family-name:var(--font-display)] text-[1.08rem] font-semibold">{step.title}</h3>
-              </motion.div>
+                {step.title}
+              </motion.h3>
               <motion.p
                 className="text-[14.5px] leading-relaxed text-muted"
                 custom={i}
