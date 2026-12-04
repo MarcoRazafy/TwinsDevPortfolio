@@ -13,8 +13,9 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import { ChevronUp } from "lucide-react";
-import { SERVICES, SPECIALTIES, STEPS, type Service, type Specialty } from "@/lib/services";
+import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/services";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
+import ProjectSteps from "./ProjectSteps";
 import SectionHead from "./SectionHead";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -476,12 +477,6 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
 /** Section « Services » : ce qu'on fait (cartes), nos spécialités (panneau), puis le déroulé d'un projet. */
 export default function ServicesSection() {
   const reduce = useReducedMotion() ?? false;
-  const reveal = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 28 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: VIEWPORT,
-    transition: reduce ? { duration: 0.3 } : { duration: 0.8, ease: EXPO_OUT, delay },
-  });
 
   return (
     <section id="services" aria-labelledby="services-titre" className="relative scroll-mt-24 px-4 py-24 sm:px-8 lg:py-32">
@@ -511,19 +506,7 @@ export default function ServicesSection() {
         {/* ── 03 · Déroulé d'un projet ── */}
         <div className="mt-20 lg:mt-28">
           <Kicker index="03">Comment se passe un projet</Kicker>
-          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            {STEPS.map((step, i) => (
-              <motion.li key={step.title} {...reveal(0.1 + i * 0.1)} className="relative flex flex-col gap-3 border-t-2 border-white/15 pt-5">
-                <span
-                  aria-hidden
-                  className="absolute -top-[7px] left-0 h-3 w-3 rounded-full bg-accent shadow-[0_0_0_5px_#05070c,0_0_18px_rgba(34,197,94,0.8)]"
-                />
-                <span className="font-mono text-[12.5px] text-accent">{pad(i + 1)}</span>
-                <h3 className="font-[family-name:var(--font-display)] text-[1.08rem] font-semibold">{step.title}</h3>
-                <p className="text-[14.5px] leading-relaxed text-muted">{step.text}</p>
-              </motion.li>
-            ))}
-          </ol>
+          <ProjectSteps reduce={reduce} />
         </div>
       </div>
     </section>
