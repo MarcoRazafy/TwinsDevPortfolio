@@ -259,6 +259,68 @@ function SpecialtyRow({ item }: { item: Specialty }) {
   );
 }
 
+/* ── Le pneu 3D autour duquel tournent les spécialités (dégradés CSS, sans image) ── */
+/** Anneau du pneu : 64 % à 100 % du rayon ; les icônes roulent sur sa bande, à 82 %. */
+const ANNEAU = "radial-gradient(closest-side, transparent 63.5%, #000 64%, #000 99.4%, transparent 100%)";
+const GOMME: CSSProperties = {
+  // Flanc intérieur éclairé, liseré vert TwinsDev, bande de roulement, bord extérieur dans l'ombre
+  background:
+    "radial-gradient(closest-side, transparent 63.5%, #020304 64%, #252c33 67%, #2a3239 68.6%, #22c55e 69.4%, #0f5c31 70.2%, #161b20 71%, #1f262c 79%, #161b20 88%, #0b0e11 95%, #030405 99.4%, transparent 100%)",
+};
+const SCULPTURES: CSSProperties = {
+  // Crans de la bande de roulement, sur le bord extérieur
+  background: "repeating-conic-gradient(from 0deg, rgba(0,0,0,0.75) 0deg 3.2deg, rgba(255,255,255,0.05) 3.2deg 4deg, transparent 4deg 7.5deg)",
+  WebkitMaskImage: "radial-gradient(closest-side, transparent 89%, #000 90%, #000 99.4%, transparent 100%)",
+  maskImage: "radial-gradient(closest-side, transparent 89%, #000 90%, #000 99.4%, transparent 100%)",
+};
+const LUMIERE: CSSProperties = {
+  // Lumière fixe venue d'en haut à gauche : reflet sur la gomme, ombre en bas à droite
+  background: "linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) 38%, transparent 55%, rgba(0,0,0,0.55) 92%)",
+  WebkitMaskImage: ANNEAU,
+  maskImage: ANNEAU,
+};
+const RAYONS: CSSProperties = {
+  // Cinq branches de la jante
+  background: "repeating-conic-gradient(from -7deg, #39424b 0deg 3deg, #232a31 3deg 11deg, #3d4650 11deg 14deg, transparent 14deg 72deg)",
+  WebkitMaskImage: "radial-gradient(closest-side, transparent 34%, #000 36%, #000 90%, transparent 92%)",
+  maskImage: "radial-gradient(closest-side, transparent 34%, #000 36%, #000 90%, transparent 92%)",
+};
+const LEVRE: CSSProperties = {
+  // Lèvre métallique de la jante, reflets fixes
+  background: "conic-gradient(from 210deg, #c9d1d6, #4a545d, #e6ebee, #39424a, #8e99a2, #2c333a, #c9d1d6)",
+  WebkitMaskImage: "radial-gradient(closest-side, transparent 90%, #000 91.5%, #000 99%, transparent 100%)",
+  maskImage: "radial-gradient(closest-side, transparent 90%, #000 91.5%, #000 99%, transparent 100%)",
+};
+
+/** Pneu et jante : la gomme, les crans et les branches tournent ; la lumière et le moyeu au logo restent fixes. */
+function Pneu({ rotation }: { rotation: MotionValue<number> }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {/* Ombre portée au sol */}
+      <div className="absolute -bottom-[5%] left-[14%] right-[14%] h-[12%] rounded-[50%] bg-black/70 blur-2xl" />
+      {/* Halo vert discret derrière la roue */}
+      <div className="absolute inset-[6%] rounded-full shadow-[0_0_80px_-20px_rgba(34,197,94,0.35)]" />
+      {/* Gomme et crans, qui tournent */}
+      <motion.div style={{ ...GOMME, rotate: rotation }} className="absolute inset-0 rounded-full">
+        <div style={SCULPTURES} className="absolute inset-0 rounded-full" />
+      </motion.div>
+      <div style={LUMIERE} className="absolute inset-0 rounded-full" />
+
+      {/* Jante : fond sombre, branches qui tournent, lèvre métallique */}
+      <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,#0d1114_60%,#05070a)] shadow-[inset_0_10px_24px_rgba(0,0,0,0.9)]" />
+      <motion.div style={{ ...RAYONS, rotate: rotation }} className="absolute inset-[18%] rounded-full" />
+      <div style={LEVRE} className="absolute inset-[18%] rounded-full opacity-80" />
+
+      {/* Moyeu fixe, avec le logo */}
+      <div className={`absolute inset-[37%] grid place-items-center rounded-full ${SURFACE} ${RAISED}`}>
+        <div className={`grid h-[80%] w-[80%] place-items-center rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.18),transparent_70%)] ${INSET}`}>
+          <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[52%] drop-shadow-[0_0_14px_rgba(34,197,94,0.4)]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Une spécialité sur le cercle qui tourne : seule l'icône ronde est visible ; au survol (ou au focus clavier,
  * ou d'un toucher sur téléphone) le cercle s'arrête et une pilule s'ouvre depuis l'icône pour dévoiler le titre.
@@ -395,16 +457,7 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
           <>
             {/* Les icônes en cercle autour du logo */}
             <div ref={cercle} className="relative mx-auto aspect-square w-full max-w-[500px]">
-              <div aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-white/[0.09]" />
-              <div
-                aria-hidden
-                className="absolute inset-[9%] animate-[spin_36s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(74,222,128,0.5)_40deg,transparent_80deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-1.5px),#000_calc(100%-1px))] motion-reduce:animate-none"
-              />
-              <div aria-hidden className={`absolute inset-[31%] grid place-items-center rounded-full ${SURFACE} ${RAISED}`}>
-                <div className={`grid h-[78%] w-[78%] place-items-center rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.16),transparent_70%)] ${INSET}`}>
-                  <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[46%] drop-shadow-[0_0_14px_rgba(34,197,94,0.35)]" />
-                </div>
-              </div>
+              <Pneu rotation={rotation} />
               <ul>
                 {SPECIALTIES.map((s, i) => (
                   <SpecialtyOrbit
