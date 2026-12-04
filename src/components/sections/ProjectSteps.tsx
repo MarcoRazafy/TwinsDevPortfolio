@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, type Variants } from "motion/react";
-import { ClipboardList, Code2, MessagesSquare, Presentation, Rocket, type LucideIcon } from "lucide-react";
 import { STEPS } from "@/lib/services";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -34,9 +33,6 @@ const texteAnim: Variants = {
   }),
   visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease: EXPO_OUT } },
 };
-/* Une icône par étape : échange, analyse et plan, exécution, reporting, livraison */
-const ICONES: LucideIcon[] = [MessagesSquare, ClipboardList, Code2, Presentation, Rocket];
-
 /* Grand numéro : le contour apparaît, puis le vert monte de bas en haut (masque qui se lève) */
 const contourAnim: Variants = {
   cache: (i: number) => ({ opacity: 0, y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
@@ -45,11 +41,6 @@ const contourAnim: Variants = {
 const remplissageAnim: Variants = {
   cache: (i: number) => ({ clipPath: "inset(100% 0% 0% 0%)", y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
   visible: { clipPath: "inset(0% 0% 0% 0%)", y: 0, transition: { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.15 } },
-};
-/* Icône : arrive avec un ressort, légèrement tournée */
-const iconeAnim: Variants = {
-  cache: (i: number) => ({ opacity: 0, scale: 0.6, rotate: -12, transition: { duration: 0.35, ease: EXPO_IN, delay: i * 0.06 } }),
-  visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring", stiffness: 320, damping: 18, delay: 0.3 } },
 };
 
 /* Position de départ des éléments : un peu plus bas, flous */
@@ -169,7 +160,6 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
 
   const vu = (rang: number) => reduce || (!efface && affiches > rang);
   const progression = reduce ? 1 : efface ? 0 : affiches / total;
-  const enCours = Math.floor((affiches - 1) / 2); // étape dont on vient d'afficher le titre
 
   return (
     <div ref={zone} className="relative isolate">
@@ -187,9 +177,9 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
           const texteVu = vu(i * 2 + 1);
           return (
             <li key={step.title} className="relative flex flex-col gap-3">
-              {/* En-tête : grand numéro qui se remplit de vert comme un liquide, et l'icône de l'étape */}
-              <div aria-hidden className="flex h-[64px] items-center gap-3">
-                <span className="relative">
+              {/* En-tête : grand numéro qui se remplit de vert comme un liquide */}
+              <div aria-hidden className="h-[64px]">
+                <span className="relative inline-block">
                 <motion.span
                   className="block font-[family-name:var(--font-display)] text-[64px] font-bold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_rgba(74,222,128,0.45)]"
                   custom={i}
@@ -209,22 +199,6 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
                   {pad(i + 1)}
                 </motion.span>
                 </span>
-                <motion.span
-                  className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-accent/30 bg-[#08120f]/80 text-accent-strong shadow-[0_10px_26px_-12px_rgba(34,197,94,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm"
-                  custom={i}
-                  initial={reduce ? false : "cache"}
-                  animate={titreVu ? "visible" : "cache"}
-                  variants={iconeAnim}
-                >
-                  {(() => {
-                    const Icone = ICONES[i];
-                    return <Icone size={20} strokeWidth={2} />;
-                  })()}
-                  {/* L'étape en cours émet une onde */}
-                  {!reduce && titreVu && i === enCours && affiches < total && (
-                    <span className="absolute inset-0 animate-ping rounded-2xl border border-accent/40 [animation-duration:1.6s]" />
-                  )}
-                </motion.span>
               </div>
 
               <motion.h3
