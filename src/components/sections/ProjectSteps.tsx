@@ -12,7 +12,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /* Temps du film (ms) : avant un titre, avant sa description, pause sur l'ensemble, effacement */
 const AVANT_TITRE = 850;
 const AVANT_TEXTE = 550;
-const PAUSE_FINALE = 2800;
+const PAUSE_FINALE = 10000;
 const EFFACEMENT = 1100;
 
 /* Apparition « cinéma » : montée, flou qui se dissipe ; disparition en cascade, plus rapide */
