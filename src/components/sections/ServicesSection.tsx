@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import Image from "next/image";
 import { ChevronUp } from "lucide-react";
 import { SERVICES, SPECIALTIES, STEPS, type Service, type Specialty } from "@/lib/services";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
@@ -141,15 +142,16 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
           aria-hidden
           className="absolute right-0 top-0 flex h-[46px] w-[112px] items-center justify-end rounded-bl-[46px] bg-[linear-gradient(135deg,#f4f7f8,#cfd8dc)] pr-3.5 font-[family-name:var(--font-display)] text-[14px] font-bold italic tracking-[-0.02em] text-[#0b1014]"
         >
-          TwinsDev
+          Twins<span className="text-[#16a34a]">Dev</span>
         </span>
 
-        {/* Puce dorée et symbole sans contact */}
+        {/* Puce aux couleurs TwinsDev, avec le logo, et symbole sans contact */}
         <span aria-hidden className="relative flex items-center gap-2">
-          <span className="relative h-[21px] w-[28px] overflow-hidden rounded-[5px] bg-[linear-gradient(135deg,#f6dc85,#c79a35)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
-            <span className="absolute inset-y-0 left-1/2 w-px bg-black/20" />
-            <span className="absolute inset-x-0 top-1/3 h-px bg-black/20" />
-            <span className="absolute inset-x-0 top-2/3 h-px bg-black/20" />
+          <span className="relative grid h-[26px] w-[36px] place-items-center overflow-hidden rounded-[6px] border border-accent/45 bg-[linear-gradient(135deg,#123323,#0b1014_60%,#0d2a2a)] shadow-[0_0_14px_-2px_rgba(34,197,94,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <span className="absolute inset-y-0 left-[30%] w-px bg-accent/20" />
+            <span className="absolute inset-y-0 right-[30%] w-px bg-accent/20" />
+            <span className="absolute inset-x-0 top-1/2 h-px bg-teal-300/20" />
+            <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="relative h-auto w-[22px]" />
           </span>
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="var(--accent-card)" strokeWidth={1.6} strokeLinecap="round">
             <path d="M5 4.5a5 5 0 0 1 0 7" />
