@@ -1,13 +1,17 @@
-import type { CSSProperties } from "react";
+"use client";
 
-/** Éclats lumineux autour du slogan (position en %, taille en px). */
+import { motion, useReducedMotion } from "motion/react";
+
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
+
+/** Éclats lumineux autour du slogan (position en %, taille en px, délai en s). */
 const SPARKS = [
-  { x: 12, y: 22, s: 18 },
-  { x: 86, y: 18, s: 14 },
-  { x: 78, y: 74, s: 22 },
-  { x: 20, y: 78, s: 12 },
-  { x: 50, y: 10, s: 10 },
-  { x: 93, y: 48, s: 10 },
+  { x: 12, y: 22, s: 18, d: 1.1 },
+  { x: 86, y: 18, s: 14, d: 1.3 },
+  { x: 78, y: 70, s: 22, d: 1.5 },
+  { x: 20, y: 74, s: 12, d: 1.25 },
+  { x: 50, y: 10, s: 10, d: 1.6 },
+  { x: 93, y: 48, s: 10, d: 1.4 },
 ];
 
 /** Étoile à quatre branches. */
@@ -19,62 +23,20 @@ function Spark({ size }: { size: number }) {
   );
 }
 
-const MOTS = ["VOUS", "SURPRENDRE"];
-const TOTAL = MOTS.join("").length;
-
 /**
- * Un cube plein portant une lettre (inspiration : les cubes en bois « UX / UI »).
- * Vrai volume en CSS 3D, immobile : la face avant reste à plat (lettre nette), le dessus et les côtés fuient
- * vers un point de fuite commun placé au-dessus de la rangée, comme des blocs posés vus légèrement de haut.
- * La teinte glisse du vert au turquoise d'un cube à l'autre ; --f est la couleur de la face avant.
- */
-function Cube({ lettre, index }: { lettre: string; index: number }) {
-  const turquoise = Math.round((index / (TOTAL - 1)) * 100);
-  const teinte = { "--f": `color-mix(in oklab, #2dd4bf ${turquoise}%, #4ade80)` } as CSSProperties;
-
-  return (
-    <span className="relative block h-[var(--c)] w-[var(--c)] [transform-style:preserve-3d]" style={teinte}>
-      {/* Dessus : éclairé */}
-      <span
-        className="absolute inset-0 origin-top [transform:rotateX(-90deg)]"
-        style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--f) 62%, white), color-mix(in oklab, var(--f) 38%, white))" }}
-      />
-      {/* Côtés : dans l'ombre (un seul est visible, selon la place du cube par rapport au centre) */}
-      <span
-        className="absolute inset-0 origin-left [transform:rotateY(90deg)]"
-        style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--f) 58%, #03140c), color-mix(in oklab, var(--f) 40%, #03140c))" }}
-      />
-      <span
-        className="absolute inset-0 origin-right [transform:rotateY(-90deg)]"
-        style={{ background: "linear-gradient(to left, color-mix(in oklab, var(--f) 58%, #03140c), color-mix(in oklab, var(--f) 40%, #03140c))" }}
-      />
-      {/* Face avant : la lettre, sombre sur vert (contraste élevé) */}
-      <span
-        className="absolute inset-0 grid place-items-center rounded-[3px] font-[family-name:var(--font-display)] font-bold leading-none text-[#03140c] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-2px_0_rgba(3,20,12,0.18)]"
-        style={{
-          fontSize: "calc(var(--c) * 0.6)",
-          background: "linear-gradient(165deg, color-mix(in oklab, var(--f) 80%, white), var(--f) 55%, color-mix(in oklab, var(--f) 86%, #03140c))",
-        }}
-      >
-        {lettre}
-      </span>
-    </span>
-  );
-}
-
-/**
- * Bande « promesse » : « Notre objectif : » en grand, puis « VOUS SURPRENDRE » écrit en cubes pleins,
- * une lettre par cube. Aucune animation : la bande est entièrement fixe. Sur mobile, les deux mots
- * s'empilent pour garder des cubes lisibles. Les lecteurs d'écran lisent la phrase entière, une fois.
+ * Bande « promesse » : le slogan en très grand, révélé mot par mot, « vous surprendre » en dégradé
+ * balayé par un reflet et souligné d'un trait qui se dessine. Animations jouées une seule fois.
  */
 export default function SloganSection() {
-  let rang = 0;
+  const reduce = useReducedMotion() ?? false;
+  const inView = { once: true, margin: "-20% 0px" } as const;
+  const lead = ["Notre", "objectif :"];
 
   return (
     <section
       id="promesse"
       aria-labelledby="promesse-titre"
-      className="relative isolate flex min-h-[60vh] items-center overflow-hidden px-4 pb-10 pt-28 sm:px-8 lg:pb-12 lg:pt-36"
+      className="relative isolate flex min-h-[60vh] items-center overflow-hidden px-4 pb-6 pt-28 sm:px-8 lg:pb-8 lg:pt-36"
     >
       {/* Halo et trame */}
       <div
@@ -88,45 +50,95 @@ export default function SloganSection() {
 
       {/* Éclats lumineux */}
       {SPARKS.map((sp, i) => (
-        <span key={i} aria-hidden className="pointer-events-none absolute opacity-85" style={{ left: `${sp.x}%`, top: `${sp.y}%` }}>
+        <motion.span
+          key={i}
+          aria-hidden
+          className="pointer-events-none absolute"
+          style={{ left: `${sp.x}%`, top: `${sp.y}%` }}
+          initial={reduce ? false : { opacity: 0, scale: 0, rotate: -45 }}
+          whileInView={{ opacity: 0.85, scale: 1, rotate: 0 }}
+          viewport={inView}
+          transition={{ type: "spring", stiffness: 260, damping: 14, delay: reduce ? 0 : sp.d }}
+        >
           <Spark size={sp.s} />
-        </span>
+        </motion.span>
       ))}
 
       <div className="mx-auto flex w-full max-w-[1180px] flex-col items-center text-center">
-        <p className="mb-8 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.2em] text-accent-strong">
+        <motion.p
+          className="mb-8 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.2em] text-accent-strong"
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={inView}
+          transition={{ duration: 0.7, ease: EXPO_OUT }}
+        >
           <span aria-hidden className="h-px w-8 bg-gradient-to-r from-transparent to-accent/70" />
           Nos projets
           <span aria-hidden className="h-px w-8 bg-gradient-to-l from-transparent to-accent/70" />
-        </p>
+        </motion.p>
 
         <h2
           id="promesse-titre"
-          className="flex flex-col items-center font-[family-name:var(--font-display)] text-[clamp(2.7rem,8vw,6.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]"
+          className="font-[family-name:var(--font-display)] text-[clamp(2.7rem,8vw,6.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]"
         >
-          {/* La phrase entière pour les lecteurs d'écran ; l'affichage en cubes est décoratif */}
-          <span className="sr-only">Notre objectif : vous surprendre.</span>
-
-          <span aria-hidden className="block text-white/90">
-            Notre objectif :
-          </span>
-
-          {/* Rangée de cubes : --c est l'arête d'un cube ; point de fuite commun au-dessus de la rangée */}
-          <span
-            aria-hidden
-            className="mt-[0.42em] flex flex-col items-center gap-[calc(var(--c)*0.55)] tracking-normal [--c:8.2vw] [perspective-origin:50%_-380px] [perspective:1200px] sm:flex-row sm:gap-[calc(var(--c)*0.5)] sm:[--c:clamp(2rem,5.5vw,4.4rem)]"
-          >
-            {MOTS.map((mot) => (
-              <span key={mot} className="relative flex gap-[calc(var(--c)*0.08)] [transform-style:preserve-3d]">
-                {/* Ombre portée et lueur au sol, sous les cubes */}
-                <span className="pointer-events-none absolute inset-x-[2%] top-[calc(100%-var(--c)*0.12)] h-[calc(var(--c)*0.4)] rounded-[50%] bg-black/80 blur-[10px] [transform:translateZ(-2px)]" />
-                <span className="pointer-events-none absolute inset-x-[8%] top-full h-[calc(var(--c)*0.5)] rounded-[50%] bg-accent/20 blur-2xl [transform:translateZ(-3px)]" />
-                {[...mot].map((lettre) => {
-                  const index = rang++;
-                  return <Cube key={index} lettre={lettre} index={index} />;
-                })}
+          {/* « Notre objectif : », mot par mot */}
+          <span className="block text-white/90">
+            {lead.map((word, i) => (
+              <span key={word} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                <motion.span
+                  className="inline-block"
+                  initial={reduce ? false : { y: "105%", opacity: 0 }}
+                  whileInView={{ y: "0%", opacity: 1 }}
+                  viewport={inView}
+                  transition={{ duration: 0.9, ease: EXPO_OUT, delay: i * 0.12 }}
+                >
+                  {word}
+                </motion.span>
+                {i < lead.length - 1 && " "}
               </span>
             ))}
+          </span>
+
+          {/* « vous surprendre. » : dégradé balayé par un reflet, puis souligné */}
+          <span className="relative mt-1 inline-block">
+            <motion.span
+              className="relative inline-block bg-[linear-gradient(100deg,#86efac_0%,#4ade80_30%,#ffffff_45%,#2dd4bf_60%,#4ade80_100%)] bg-[length:250%_100%] bg-clip-text pb-[0.1em] text-transparent"
+              initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)", backgroundPosition: "100% 50%" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", backgroundPosition: "0% 50%" }}
+              viewport={inView}
+              transition={{
+                duration: 0.9,
+                ease: EXPO_OUT,
+                delay: 0.3,
+                backgroundPosition: { duration: 2.2, ease: "easeInOut", delay: 0.6 },
+              }}
+            >
+              vous surprendre.
+            </motion.span>
+            <svg
+              aria-hidden
+              viewBox="0 0 600 40"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -bottom-[0.12em] left-[2%] h-[0.32em] w-[96%] overflow-visible"
+            >
+              <defs>
+                <linearGradient id="promesse-trait" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stopColor="#4ade80" />
+                  <stop offset="1" stopColor="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              <motion.path
+                d="M6 26C110 10 260 6 380 14c80 5 150 12 214 4"
+                fill="none"
+                stroke="url(#promesse-trait)"
+                strokeWidth="9"
+                strokeLinecap="round"
+                initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                whileInView={{ pathLength: 1, opacity: 1 }}
+                viewport={inView}
+                transition={{ duration: 1.1, ease: EXPO_OUT, delay: 1 }}
+              />
+            </svg>
           </span>
         </h2>
       </div>
