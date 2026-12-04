@@ -1,10 +1,8 @@
 import { Plus } from "lucide-react";
 import { FAQ } from "@/lib/faq";
-import { HelpHeading } from "./HelpCard";
 import SectionHead from "./SectionHead";
-import TwinsChatCard from "./TwinsChatCard";
 
-/** Section « FAQ » : questions dépliables (balise details, sans JavaScript), puis TwinsChat pour échanger avec nous. */
+/** Section « FAQ » : questions dépliables (balise details, sans JavaScript). */
 export default function FaqSection() {
   return (
     <section
@@ -34,11 +32,6 @@ export default function FaqSection() {
               <p className="max-w-[64ch] pb-6 text-[15.5px] leading-relaxed text-muted">{item.answer}</p>
             </details>
           ))}
-        </div>
-        {/* Pour aller plus loin : TwinsChat, notre messagerie */}
-        <HelpHeading />
-        <div className="max-w-[560px]">
-          <TwinsChatCard />
         </div>
       </div>
     </section>
