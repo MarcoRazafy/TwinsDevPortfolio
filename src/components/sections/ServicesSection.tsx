@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { ChevronUp } from "lucide-react";
 import { SERVICES, SPECIALTIES, STEPS, type Service, type Specialty } from "@/lib/services";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import SectionHead from "./SectionHead";
@@ -119,34 +120,50 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
         <p className="text-[14px] leading-[1.55] text-muted">{service.pitch}</p>
       </div>
 
-      {/* Face avant du dossier : icône dans un creux, numéro, titre */}
+      {/* Face avant du dossier : numéro et flèche aux coins du haut, icône au centre, titre dessous */}
       <div
-        className={`absolute inset-x-0 bottom-0 top-[132px] flex origin-bottom flex-col rounded-[26px] p-5 ${SURFACE} ${RAISED_SM} transition-transform ${mouvement} ${incline}`}
+        className={`absolute inset-x-0 bottom-0 top-[132px] flex origin-bottom flex-col items-center justify-center rounded-[26px] px-5 pb-5 pt-7 text-center ${SURFACE} ${RAISED_SM} transition-transform ${mouvement} ${incline}`}
       >
-        <div className="flex items-start justify-between">
+        <span
+          aria-hidden
+          className={`absolute left-4 top-4 grid h-9 w-9 place-items-center rounded-full font-mono text-[11.5px] text-white/50 transition-colors duration-500 group-hover:text-accent-strong group-focus-visible:text-accent-strong group-data-[ouvert=true]:text-accent-strong ${SURFACE} ${RAISED_SM}`}
+        >
+          {pad(index + 1)}
+        </span>
+        <span
+          aria-hidden
+          className={`absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-white/40 transition-colors duration-500 group-hover:text-accent-strong group-focus-visible:text-accent-strong group-data-[ouvert=true]:text-accent-strong ${SURFACE} ${RAISED_SM}`}
+        >
+          <ChevronUp
+            size={16}
+            strokeWidth={2.4}
+            className={`transition-transform ${mouvement} group-hover:rotate-180 group-focus-visible:rotate-180 group-data-[ouvert=true]:rotate-180`}
+          />
+        </span>
+
+        {/* Icône : éteinte au repos, elle s'allume quand la feuille sort */}
+        <span aria-hidden className="relative">
           <span
-            aria-hidden
-            className={`relative grid h-14 w-14 place-items-center rounded-[18px] ${INSET}`}
-            style={{ background: `radial-gradient(circle at 30% 25%, color-mix(in srgb, ${service.accent} 24%, transparent), transparent 65%), #0a0f13` }}
-          >
-            <Icon
-              size={24}
-              strokeWidth={2}
-              style={{ color: service.accent }}
-              className="drop-shadow-[0_0_8px_var(--accent-card)] transition-transform duration-300 ease-out group-hover:scale-110 group-data-[ouvert=true]:scale-110"
+            className="absolute -inset-5 scale-75 rounded-full opacity-0 blur-xl transition-[opacity,transform] duration-500 group-hover:scale-100 group-hover:opacity-70 group-focus-visible:scale-100 group-focus-visible:opacity-70 group-data-[ouvert=true]:scale-100 group-data-[ouvert=true]:opacity-70 motion-reduce:transition-none"
+            style={{ background: "radial-gradient(closest-side, var(--accent-card), transparent)" }}
+          />
+          <span className={`relative grid h-16 w-16 place-items-center overflow-hidden rounded-[20px] bg-[#0a0f13] ${INSET}`}>
+            <span
+              className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[ouvert=true]:opacity-100"
+              style={{ background: "radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent-card) 30%, transparent), transparent 70%)" }}
             />
-            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(74,222,128,0.9)]" />
+            <Icon
+              size={28}
+              strokeWidth={2}
+              className="relative text-white/30 transition-[color,filter,transform] duration-500 ease-out group-hover:scale-110 group-hover:text-[var(--accent-card)] group-hover:drop-shadow-[0_0_10px_var(--accent-card)] group-focus-visible:scale-110 group-focus-visible:text-[var(--accent-card)] group-focus-visible:drop-shadow-[0_0_10px_var(--accent-card)] group-data-[ouvert=true]:scale-110 group-data-[ouvert=true]:text-[var(--accent-card)] group-data-[ouvert=true]:drop-shadow-[0_0_10px_var(--accent-card)]"
+            />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-white/15 transition-[background-color,box-shadow] duration-500 group-hover:bg-accent group-hover:shadow-[0_0_8px_rgba(74,222,128,0.9)] group-focus-visible:bg-accent group-focus-visible:shadow-[0_0_8px_rgba(74,222,128,0.9)] group-data-[ouvert=true]:bg-accent group-data-[ouvert=true]:shadow-[0_0_8px_rgba(74,222,128,0.9)]" />
           </span>
-          <span
-            aria-hidden
-            className={`grid h-10 w-10 place-items-center rounded-full font-mono text-[12px] text-white/60 transition-colors duration-300 group-hover:text-accent-strong group-data-[ouvert=true]:text-accent-strong ${SURFACE} ${RAISED_SM}`}
-          >
-            {pad(index + 1)}
-          </span>
-        </div>
+        </span>
+
         <h3
           id={`service-${service.slug}`}
-          className="mt-auto pt-6 font-[family-name:var(--font-display)] text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-balance"
+          className="mt-4 font-[family-name:var(--font-display)] text-[1.25rem] font-bold leading-tight tracking-[-0.02em] text-balance"
         >
           {service.title}
         </h3>
