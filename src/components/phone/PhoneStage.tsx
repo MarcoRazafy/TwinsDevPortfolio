@@ -92,6 +92,16 @@ export default function PhoneStage({ background, children }: Props) {
 
   return (
     <>
+      {/* Lien d'évitement (WCAG 2.4.1) : invisible jusqu'au premier Tab, il saute le téléphone et le menu.
+          Seulement quand le site est affiché : téléphone éteint, la cible est masquée. */}
+      {on && (
+        <a
+          href="#projets"
+          className="fixed left-3 top-3 z-50 -translate-y-[200%] rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-[#03140c] shadow-lg transition-transform focus:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          Aller au contenu
+        </a>
+      )}
       <section
         id="accueil"
         data-stage
