@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useRef, useState, type CSSProperties } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -23,14 +24,81 @@ function Spark({ size }: { size: number }) {
   );
 }
 
+const LIGNE_1 = ["Notre", "objectif :"];
+const LIGNE_2 = ["vous", "surprendre."];
+const DEGRADE = "linear-gradient(100deg,#86efac 0%,#4ade80 38%,#2dd4bf 72%,#99f6e4 100%)";
+/** Demi-profondeur du cube, en em : la lettre est sur la face avant, les autres faces portent la même lettre. */
+const DEMI = "0.52em";
+/** Les quatre faces qui défilent quand le cube roule vers l'avant (avant, dessus, arrière, dessous). */
+const FACES = [`translateZ(${DEMI})`, `rotateX(90deg) translateZ(${DEMI})`, `rotateX(180deg) translateZ(${DEMI})`, `rotateX(-90deg) translateZ(${DEMI})`];
+
 /**
- * Bande « promesse » : le slogan en très grand, révélé mot par mot, « vous surprendre » en dégradé
- * balayé par un reflet et souligné d'un trait qui se dessine. Animations jouées une seule fois.
+ * Une lettre posée sur un cube (inspiration : les cubes « UX / UI » qu'on fait pivoter).
+ * Le cube roule d'un quart de tour par « tour » ; chaque face porte la lettre, donc elle reste lisible à l'arrêt.
+ * Le dégradé est découpé lettre par lettre pour rester continu sur toute la ligne.
+ */
+function Cube({ lettre, index, total, tour, visible, reduce }: { lettre: string; index: number; total: number; tour: number; visible: boolean; reduce: boolean }) {
+  const couleur: CSSProperties = {
+    backgroundImage: DEGRADE,
+    backgroundSize: `${total * 100}% 100%`,
+    backgroundPosition: `${total > 1 ? (index / (total - 1)) * 100 : 0}% 50%`,
+  };
+  const premier = tour === 0;
+
+  return (
+    <span className="relative inline-block [perspective:700px]">
+      {/* Copie invisible : donne au cube la largeur et la hauteur de la lettre */}
+      <span className="invisible">{lettre}</span>
+      <motion.span
+        className="absolute inset-0 [transform-style:preserve-3d]"
+        initial={reduce ? false : { rotateX: 90, opacity: 0 }}
+        animate={visible || reduce ? { rotateX: -90 * tour, opacity: 1 } : { rotateX: 90, opacity: 0 }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : premier
+              ? { duration: 0.9, ease: EXPO_OUT, delay: 0.35 + index * 0.05 }
+              : { duration: 0.75, ease: [0.65, 0, 0.35, 1], delay: index * 0.035 }
+        }
+      >
+        {/* Lettre des faces dessinée en CSS (attr) : le texte de la page ne la contient qu'une fois */}
+        {FACES.map((face, f) => (
+          <span
+            key={f}
+            data-l={lettre}
+            className="absolute inset-0 select-none bg-clip-text text-transparent [backface-visibility:hidden] before:content-[attr(data-l)]"
+            style={{ ...couleur, transform: face }}
+          />
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+/**
+ * Bande « promesse » : le slogan en très grand. « Notre objectif : » bascule mot par mot comme une face de cube ;
+ * « vous surprendre. » est écrit lettre par lettre sur des cubes qui roulent jusqu'à leur place, puis refont un
+ * quart de tour en vague au survol (ou au toucher). Le tout est souligné d'un trait qui se dessine.
+ * Rien ne bouge si le visiteur réduit les animations ; les lecteurs d'écran lisent la phrase entière.
  */
 export default function SloganSection() {
   const reduce = useReducedMotion() ?? false;
   const inView = { once: true, margin: "-20% 0px" } as const;
-  const lead = ["Notre", "objectif :"];
+  const titreRef = useRef<HTMLHeadingElement>(null);
+  const visible = useInView(titreRef, inView);
+  const [tour, setTour] = useState(0);
+  const enCours = useRef(false);
+
+  const total = LIGNE_2.join(" ").replace(/ /g, "").length;
+  // Le cube ne relance pas de vague tant que la précédente n'est pas finie
+  function rouler() {
+    if (reduce || !visible || enCours.current) return;
+    enCours.current = true;
+    setTour((t) => t + 1);
+    window.setTimeout(() => (enCours.current = false), 750 + total * 35);
+  }
+
+  let rang = 0;
 
   return (
     <section
@@ -78,48 +146,48 @@ export default function SloganSection() {
         </motion.p>
 
         <h2
+          ref={titreRef}
           id="promesse-titre"
           className="font-[family-name:var(--font-display)] text-[clamp(2.7rem,8vw,6.6rem)] font-semibold leading-[1.02] tracking-[-0.035em]"
         >
-          {/* « Notre objectif : », mot par mot */}
-          <span className="block text-white/90">
-            {lead.map((word, i) => (
-              <span key={word} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+          {/* La phrase entière pour les lecteurs d'écran ; l'affichage animé est décoratif */}
+          <span className="sr-only">Notre objectif : vous surprendre.</span>
+
+          {/* « Notre objectif : » : chaque mot bascule comme la face d'un cube */}
+          <span aria-hidden className="block text-white/90 [perspective:900px]">
+            {LIGNE_1.map((mot, i) => (
+              <span key={mot}>
                 <motion.span
-                  className="inline-block"
-                  initial={reduce ? false : { y: "105%", opacity: 0 }}
-                  whileInView={{ y: "0%", opacity: 1 }}
-                  viewport={inView}
-                  transition={{ duration: 0.9, ease: EXPO_OUT, delay: i * 0.12 }}
+                  className="inline-block pb-[0.08em] [transform-origin:50%_50%_-0.5em]"
+                  initial={reduce ? false : { rotateX: -90, opacity: 0 }}
+                  animate={visible || reduce ? { rotateX: 0, opacity: 1 } : { rotateX: -90, opacity: 0 }}
+                  transition={{ duration: 0.9, ease: EXPO_OUT, delay: reduce ? 0 : i * 0.12 }}
                 >
-                  {word}
+                  {mot}
                 </motion.span>
-                {i < lead.length - 1 && " "}
+                {i < LIGNE_1.length - 1 && " "}
               </span>
             ))}
           </span>
 
-          {/* « vous surprendre. » : dégradé balayé par un reflet, puis souligné */}
-          <span className="relative mt-1 inline-block">
-            <motion.span
-              className="relative inline-block bg-[linear-gradient(100deg,#86efac_0%,#4ade80_30%,#ffffff_45%,#2dd4bf_60%,#4ade80_100%)] bg-[length:250%_100%] bg-clip-text pb-[0.1em] text-transparent"
-              initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)", backgroundPosition: "100% 50%" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", backgroundPosition: "0% 50%" }}
-              viewport={inView}
-              transition={{
-                duration: 0.9,
-                ease: EXPO_OUT,
-                delay: 0.3,
-                backgroundPosition: { duration: 2.2, ease: "easeInOut", delay: 0.6 },
-              }}
-            >
-              vous surprendre.
-            </motion.span>
+          {/* « vous surprendre. » : une lettre par cube ; au survol ou au toucher, les cubes roulent en vague */}
+          <span aria-hidden className="relative mt-1 inline-block cursor-default pb-[0.1em]" onPointerEnter={rouler} onClick={rouler}>
+            {LIGNE_2.map((mot, m) => (
+              <span key={mot}>
+                <span className="inline-block whitespace-nowrap">
+                  {[...mot].map((lettre) => {
+                    const index = rang++;
+                    return <Cube key={index} lettre={lettre} index={index} total={total} tour={tour} visible={visible} reduce={reduce} />;
+                  })}
+                </span>
+                {m < LIGNE_2.length - 1 && " "}
+              </span>
+            ))}
             <svg
               aria-hidden
               viewBox="0 0 600 40"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute -bottom-[0.12em] left-[2%] h-[0.32em] w-[96%] overflow-visible"
+              className="pointer-events-none absolute -bottom-[0.06em] left-[2%] h-[0.32em] w-[96%] overflow-visible"
             >
               <defs>
                 <linearGradient id="promesse-trait" x1="0" x2="1" y1="0" y2="0">
@@ -136,7 +204,7 @@ export default function SloganSection() {
                 initial={reduce ? false : { pathLength: 0, opacity: 0 }}
                 whileInView={{ pathLength: 1, opacity: 1 }}
                 viewport={inView}
-                transition={{ duration: 1.1, ease: EXPO_OUT, delay: 1 }}
+                transition={{ duration: 1.1, ease: EXPO_OUT, delay: 1.3 }}
               />
             </svg>
           </span>
