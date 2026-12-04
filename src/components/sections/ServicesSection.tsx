@@ -1,9 +1,9 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { SERVICES, SPECIALTIES, STEPS, type Service, type Specialty } from "@/lib/services";
-import { RAISED_SM, SURFACE } from "./neumorphism";
+import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import SectionHead from "./SectionHead";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -64,27 +64,18 @@ function Chip({ children, className }: { children: ReactNode; className: string 
   );
 }
 
-/** Teintes du dossier, tirées de la couleur du service (--accent-card). */
-const DOSSIER_FOND: CSSProperties = {
-  background:
-    "linear-gradient(170deg, color-mix(in oklab, var(--accent-card) 62%, #04140c), color-mix(in oklab, var(--accent-card) 38%, #04140c))",
-};
-const DOSSIER_FACE: CSSProperties = {
-  background:
-    "linear-gradient(170deg, color-mix(in oklab, var(--accent-card) 82%, white) 0%, var(--accent-card) 38%, color-mix(in oklab, var(--accent-card) 74%, #04140c) 100%)",
-};
-
 /**
- * Carte d'un service en forme de dossier (inspiration : icône de dossier en 3D douce).
- * Fond du dossier avec son onglet, une feuille glissée dedans, et la face avant aux couleurs du service
- * (icône, titre, numéro). Au survol ou au focus clavier, la feuille sort progressivement et montre la
- * description, pendant que la face avant s'incline vers l'avant. Sur écran tactile, la feuille est déjà sortie.
+ * Carte d'un service en forme de dossier, dans la matière « relief doux » du site : fond du dossier avec son
+ * onglet, une feuille rangée dedans, et la face avant (icône dans un creux éclairé de la couleur du service,
+ * numéro, titre). La feuille, qui porte la description, monte au survol, au focus clavier, ou d'un toucher
+ * (un second toucher la range) ; la face avant s'incline alors vers l'avant.
  */
 function ServiceCard({ service, index, reduce }: { service: Service; index: number; reduce: boolean }) {
   const Icon = service.icon;
-  const ouvert = "group-hover:-translate-y-[96px] group-focus-visible:-translate-y-[96px] [@media(hover:none)]:-translate-y-[96px]";
+  const [ouvert, setOuvert] = useState(false);
+  const sortie = "group-hover:-translate-y-[96px] group-focus-visible:-translate-y-[96px] group-data-[ouvert=true]:-translate-y-[96px]";
   const incline =
-    "group-hover:[transform:rotateX(-12deg)] group-focus-visible:[transform:rotateX(-12deg)] [@media(hover:none)]:[transform:rotateX(-8deg)]";
+    "group-hover:[transform:rotateX(-12deg)] group-focus-visible:[transform:rotateX(-12deg)] group-data-[ouvert=true]:[transform:rotateX(-12deg)]";
   const mouvement = "duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none";
 
   return (
@@ -95,54 +86,67 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       whileInView="show"
       viewport={VIEWPORT}
       tabIndex={0}
+      data-ouvert={ouvert}
+      onClick={() => setOuvert((o) => !o)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setOuvert((o) => !o);
+        }
+      }}
       aria-labelledby={`service-${service.slug}`}
       style={{ "--accent-card": service.accent } as CSSProperties}
-      className="group relative h-[340px] rounded-[28px] outline-none [perspective:1100px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070c]"
+      className="group relative h-[340px] cursor-pointer rounded-[28px] outline-none [perspective:1100px] [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070c]"
     >
-      {/* Ombre au sol, teintée de la couleur du service */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-6 -bottom-3 h-10 rounded-[50%] opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-90"
-        style={{ background: "var(--accent-card)" }}
-      />
-
       {/* Fond du dossier, avec son onglet et ses trois points */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 top-[104px] rounded-[24px] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.95)]" style={DOSSIER_FOND}>
-        <span className="absolute -top-[22px] left-0 h-[40px] w-[46%] rounded-t-[18px]" style={DOSSIER_FOND} />
+      <div aria-hidden className={`absolute inset-x-0 bottom-0 top-[104px] rounded-[26px] bg-[#0a0e12] ${RAISED}`}>
+        <span className="absolute -top-[22px] left-0 h-[40px] w-[46%] rounded-t-[18px] bg-[#0a0e12] shadow-[0_-6px_14px_-8px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.05)]" />
         <span className="absolute -top-[12px] left-[18px] flex gap-1.5">
           {[0, 1, 2].map((d) => (
-            <span key={d} className="h-[7px] w-[7px] rounded-full bg-white/85 shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
+            <span key={d} className="h-[7px] w-[7px] rounded-full bg-white/25" />
           ))}
         </span>
       </div>
 
-      {/* Feuille glissée dans le dossier : la description du service */}
+      {/* Feuille rangée dans le dossier : la description du service */}
       <div
-        className={`absolute inset-x-[7%] top-[112px] h-[210px] rounded-[14px] bg-[#f3f7f4] px-4 pb-4 pt-3.5 shadow-[0_-6px_18px_-8px_rgba(0,0,0,0.45),inset_0_1px_0_#fff] transition-transform ${mouvement} ${ouvert}`}
+        className={`absolute inset-x-[7%] top-[112px] h-[210px] rounded-[16px] border border-white/[0.07] bg-[#141b21] px-4 pb-4 pt-3.5 shadow-[0_-8px_20px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] transition-transform ${mouvement} ${sortie}`}
       >
-        <span aria-hidden className="mb-2 flex items-center gap-1.5">
-          <span className="h-1 w-8 rounded-full" style={{ background: "var(--accent-card)" }} />
-          <span className="h-1 w-4 rounded-full bg-[#0b1512]/15" />
+        <span aria-hidden className="mb-2.5 flex items-center gap-1.5">
+          <span className="h-1 w-8 rounded-full shadow-[0_0_8px_var(--accent-card)]" style={{ background: "var(--accent-card)" }} />
+          <span className="h-1 w-4 rounded-full bg-white/10" />
         </span>
-        <p className="text-[13.5px] leading-[1.5] text-[#1d2b25]">{service.pitch}</p>
+        <p className="text-[14px] leading-[1.55] text-muted">{service.pitch}</p>
       </div>
 
-      {/* Face avant du dossier : icône, titre et numéro */}
+      {/* Face avant du dossier : icône dans un creux, numéro, titre */}
       <div
-        className={`absolute inset-x-0 bottom-0 top-[132px] flex origin-bottom flex-col rounded-[24px] p-5 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.55),inset_0_-3px_0_rgba(4,20,12,0.25),0_-10px_24px_-14px_rgba(0,0,0,0.6)] transition-transform ${mouvement} ${incline}`}
-        style={DOSSIER_FACE}
+        className={`absolute inset-x-0 bottom-0 top-[132px] flex origin-bottom flex-col rounded-[26px] p-5 ${SURFACE} ${RAISED_SM} transition-transform ${mouvement} ${incline}`}
       >
         <div className="flex items-start justify-between">
-          <span aria-hidden className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">
-            <Icon size={26} strokeWidth={2.4} className="text-white drop-shadow-[0_2px_3px_rgba(4,20,12,0.35)]" />
+          <span
+            aria-hidden
+            className={`relative grid h-14 w-14 place-items-center rounded-[18px] ${INSET}`}
+            style={{ background: `radial-gradient(circle at 30% 25%, color-mix(in srgb, ${service.accent} 24%, transparent), transparent 65%), #0a0f13` }}
+          >
+            <Icon
+              size={24}
+              strokeWidth={2}
+              style={{ color: service.accent }}
+              className="drop-shadow-[0_0_8px_var(--accent-card)] transition-transform duration-300 ease-out group-hover:scale-110 group-data-[ouvert=true]:scale-110"
+            />
+            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(74,222,128,0.9)]" />
           </span>
-          <span aria-hidden className="rounded-full bg-[#04140c]/20 px-2.5 py-1 font-mono text-[12px] font-semibold text-[#04140c]/75">
+          <span
+            aria-hidden
+            className={`grid h-10 w-10 place-items-center rounded-full font-mono text-[12px] text-white/60 transition-colors duration-300 group-hover:text-accent-strong group-data-[ouvert=true]:text-accent-strong ${SURFACE} ${RAISED_SM}`}
+          >
             {pad(index + 1)}
           </span>
         </div>
         <h3
           id={`service-${service.slug}`}
-          className="mt-auto pt-6 font-[family-name:var(--font-display)] text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-[#03140c] text-balance"
+          className="mt-auto pt-6 font-[family-name:var(--font-display)] text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-balance"
         >
           {service.title}
         </h3>
