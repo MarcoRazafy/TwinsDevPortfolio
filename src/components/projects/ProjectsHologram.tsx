@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, MousePointerClick, Pause, Play } from "lucide-react";
 import type { Category, Project, ProjectCategory } from "@/lib/projects";
 import { categoryIcon } from "./category-icons";
 import { anchorPoints, drawAnchor, drawBeam, drawGlobe, drawOrbit, type AnchorPoints } from "./hologram/globe";
@@ -383,6 +383,32 @@ export default function ProjectsHologram({ projects, categories }: Props) {
 
   return (
     <div className="flex flex-col items-center">
+      {/* ── Notice : cliquer (ou toucher) une légende pour faire sortir les projets ── */}
+      <p className="mt-6 inline-flex max-w-full items-center gap-2.5 rounded-full border border-emerald-300/25 bg-[#0a0f1f]/80 py-1.5 pl-1.5 pr-4 text-[13px] text-emerald-50/85 shadow-[0_0_24px_-10px_rgba(52,211,153,0.8)] sm:text-[14px]">
+        <span
+          aria-hidden
+          className="relative grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-400/15 text-emerald-300 ring-1 ring-inset ring-emerald-300/40"
+        >
+          {!category && <span className="holo-invite absolute inset-0 rounded-full" />}
+          <MousePointerClick size={15} />
+        </span>
+        <span>
+          {category ? (
+            <>
+              <span className="[@media(hover:none)]:hidden">Cliquez sur</span>
+              <span className="hidden [@media(hover:none)]:inline">Touchez</span> une autre légende pour changer de
+              projets
+            </>
+          ) : (
+            <>
+              <span className="[@media(hover:none)]:hidden">Cliquez sur</span>
+              <span className="hidden [@media(hover:none)]:inline">Touchez</span> une légende du globe pour voir{" "}
+              <span className="font-semibold text-emerald-300">nos projets</span>
+            </>
+          )}
+        </span>
+      </p>
+
       {/* ── Scène : globe (canvas) + images en orbite ── */}
       <div
         ref={stageRef}
