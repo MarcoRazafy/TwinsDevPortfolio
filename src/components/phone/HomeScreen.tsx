@@ -130,7 +130,7 @@ export default function HomeScreen({ onOpenChat, onOpenAdmin, onPowerOff }: Prop
           >
             <span className="relative grid transition-transform duration-200 group-hover:scale-110">
               <span className="grid h-[52px] w-[52px] place-items-center overflow-hidden rounded-full" style={chip("#22c55e")}>
-                <Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-[34px]" />
+                <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-[34px]" />
               </span>
               <span
                 aria-hidden

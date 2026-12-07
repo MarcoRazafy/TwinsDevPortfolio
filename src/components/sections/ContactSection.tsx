@@ -203,7 +203,7 @@ export default function ContactSection() {
                 {/* TwinsChat : le logo ouvre l'application web, l'icône télécharge l'appli du système du visiteur */}
                 <div className={`flex items-center justify-center gap-2 rounded-full p-1.5 ${INSET}`}>
                   <RoundLink href={TWINSCHAT_URL} label="Ouvrir TwinsChat dans le navigateur (nouvel onglet)" external>
-                    <Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-6" />
+                    <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-6" />
                   </RoundLink>
                   <RoundLink href={appli.href} label={`Télécharger TwinsChat pour ${appli.systeme}`} download={appli.fichier}>
                     <Download size={17} aria-hidden />

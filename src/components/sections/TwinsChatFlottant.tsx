@@ -70,7 +70,7 @@ export default function TwinsChatFlottant() {
           className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full shadow-[inset_3px_3px_8px_rgba(0,0,0,0.6),inset_-3px_-3px_8px_rgba(255,255,255,0.03)] [@media(hover:hover)]:cursor-default ${FOCUS}`}
           style={{ background: "radial-gradient(circle at 30% 25%, rgba(74,222,128,0.22), transparent 65%), #0a0f13" }}
         >
-          <Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-7" />
+          <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-7" />
           {/* Pastille « en ligne » */}
           <span aria-hidden className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0f151b] bg-accent" />
         </button>
