@@ -8,15 +8,14 @@ import {
   Check,
   CheckCircle2,
   CircleAlert,
-  FolderKanban,
+  Download,
   LoaderCircle,
   Mail,
-  MessageCircle,
   PenLine,
-  RotateCcw,
   SendHorizontal,
 } from "lucide-react";
 import { SITE } from "@/lib/site";
+import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme } from "@/lib/twinschat";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import SectionHead from "./SectionHead";
 
@@ -69,6 +68,8 @@ function useNow(everyMs: number) {
  */
 export default function ContactSection() {
   const reduce = useReducedMotion() ?? false;
+  const plateforme = usePlateforme();
+  const appli = TWINSCHAT_FICHIERS[plateforme === "windows" ? "windows" : "android"];
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   // Validation au départ du champ : erreur affichée sous le champ, coche quand il est valide et rempli
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -198,52 +199,39 @@ export default function ContactSection() {
                   <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[62%] drop-shadow-[0_6px_18px_rgba(34,197,94,0.45)]" />
                   <span aria-hidden className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgba(74,222,128,0.9)]" />
                 </div>
-                <p className="truncate px-1 text-[12px] text-white/55">TwinsDev · Marco &amp; Loïc</p>
+                <p className="truncate px-1 text-[12px] text-white/55">TwinsChat</p>
+                {/* TwinsChat : le logo ouvre l'application web, l'icône télécharge l'appli du système du visiteur */}
                 <div className={`flex items-center justify-center gap-2 rounded-full p-1.5 ${INSET}`}>
-                  <RoundLink href="#accueil" label="Écrire à l'assistant sur le téléphone">
-                    <MessageCircle size={17} aria-hidden />
+                  <RoundLink href={TWINSCHAT_URL} label="Ouvrir TwinsChat dans le navigateur (nouvel onglet)" external>
+                    <Image src="/brand/twinschat.webp" alt="" width={407} height={330} className="h-auto w-6" />
                   </RoundLink>
-                  <RoundLink href="#projets" label="Voir nos projets">
-                    <FolderKanban size={17} aria-hidden />
+                  <RoundLink href={appli.href} label={`Télécharger TwinsChat pour ${appli.systeme}`} download={appli.fichier}>
+                    <Download size={17} aria-hidden />
                   </RoundLink>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* ── Envoi (sous le tableau sur ordinateur, en dernier sur mobile) ── */}
-          <motion.div {...reveal(0.15)} className={`order-3 flex items-center gap-4 rounded-[30px] p-3 ${SURFACE} ${RAISED} lg:order-none lg:col-start-1 lg:row-start-2`}>
-            <button
-              type="submit"
-              disabled={status.kind === "sending"}
-              className={`group flex h-14 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full text-[15px] font-semibold text-white transition-[color,box-shadow] duration-200 ${INSET} hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60`}
-            >
-              {status.kind === "sending" ? (
-                <>
-                  <LoaderCircle size={18} aria-hidden className="animate-spin text-accent-strong" /> Envoi en cours…
-                </>
-              ) : (
-                <>
-                  <SendHorizontal size={18} aria-hidden className="text-accent-strong transition-transform duration-200 group-hover:translate-x-0.5" />
-                  Envoyer le message
-                </>
-              )}
-            </button>
-            {SITE.email ? (
-              <RoundLink href={`mailto:${SITE.email}`} label={`Écrire à ${SITE.email}`} size="lg">
-                <Mail size={20} aria-hidden />
-              </RoundLink>
-            ) : (
-              <button
-                type="reset"
-                aria-label="Effacer le formulaire"
-                title="Effacer le formulaire"
-                className={`grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-full ${SURFACE} ${RAISED_SM} text-white/70 transition-colors hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+          {/* ── E-mail de TwinsDev (sous le tableau sur ordinateur, en dernier sur mobile) ── */}
+          {SITE.email && (
+            <motion.div {...reveal(0.15)} className={`order-3 rounded-[30px] p-3 ${SURFACE} ${RAISED} lg:order-none lg:col-start-1 lg:row-start-2`}>
+              <a
+                href={`mailto:${SITE.email}`}
+                className={`group flex h-14 items-center gap-3 rounded-full pl-1.5 pr-5 transition-[box-shadow] duration-200 ${INSET} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
               >
-                <RotateCcw size={19} aria-hidden />
-              </button>
-            )}
-          </motion.div>
+                <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${SURFACE} ${RAISED_SM} text-accent-strong`}>
+                  <Mail size={18} />
+                </span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-[11.5px] text-white/50">E-mail de TwinsDev</span>
+                  <span className="block truncate text-[15px] font-semibold text-white transition-colors group-hover:text-accent-strong">
+                    {SITE.email}
+                  </span>
+                </span>
+              </a>
+            </motion.div>
+          )}
 
           {/* ── Champs du message (droite) ── */}
           <motion.div
@@ -313,22 +301,41 @@ export default function ContactSection() {
             {/* Champ piège pour les robots : invisible, doit rester vide */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
-            <p className="text-[12.5px] leading-relaxed text-white/50">
-              On vous répond par e-mail ; vos informations ne servent qu&apos;à traiter votre demande.
-              {SITE.linkedin && (
-                <>
-                  {" "}
-                  <a
-                    href={SITE.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-9 items-center gap-0.5 rounded-md px-0.5 align-middle text-accent-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    LinkedIn <ArrowUpRight size={12} aria-hidden />
-                  </a>
-                </>
-              )}
-            </p>
+            {/* Note et envoi, sous le champ « Votre projet » */}
+            <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[12.5px] leading-relaxed text-white/50">
+                On vous répond par e-mail ; vos informations ne servent qu&apos;à traiter votre demande.
+                {SITE.linkedin && (
+                  <>
+                    {" "}
+                    <a
+                      href={SITE.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-9 items-center gap-0.5 rounded-md px-0.5 align-middle text-accent-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      LinkedIn <ArrowUpRight size={12} aria-hidden />
+                    </a>
+                  </>
+                )}
+              </p>
+              <button
+                type="submit"
+                disabled={status.kind === "sending"}
+                className="group inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-accent px-6 font-[family-name:var(--font-display)] text-[14.5px] sm:w-auto font-semibold text-[#03140c] shadow-[0_10px_30px_-10px_rgba(34,197,94,0.8),inset_0_1px_0_rgba(255,255,255,0.35)] transition-[background-color,box-shadow] duration-200 hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1116] disabled:cursor-default disabled:opacity-60"
+              >
+                {status.kind === "sending" ? (
+                  <>
+                    <LoaderCircle size={18} aria-hidden className="animate-spin" /> Envoi en cours…
+                  </>
+                ) : (
+                  <>
+                    <SendHorizontal size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                    Envoyer
+                  </>
+                )}
+              </button>
+            </div>
 
             <div role="status" aria-live="polite" className="text-[14px] empty:hidden">
               {status.kind === "sent" && (
@@ -409,13 +416,28 @@ function AnalogClock({ reduce }: { reduce: boolean }) {
   );
 }
 
-function RoundLink({ href, label, size = "md", children }: { href: string; label: string; size?: "md" | "lg"; children: ReactNode }) {
+/** Bouton rond en relief. `external` : nouvel onglet ; `download` : nom du fichier téléchargé. */
+function RoundLink({
+  href,
+  label,
+  external,
+  download,
+  children,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  download?: string;
+  children: ReactNode;
+}) {
   return (
     <a
       href={href}
       aria-label={label}
       title={label}
-      className={`grid shrink-0 place-items-center rounded-full ${size === "lg" ? "h-14 w-14" : "h-11 w-11"} ${SURFACE} ${RAISED_SM} text-white/70 transition-colors hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+      download={download}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${SURFACE} ${RAISED_SM} text-white/70 transition-colors hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
     >
       {children}
     </a>
