@@ -88,34 +88,73 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export type Specialty = { icon: LucideIcon; title: string; text: string };
+/** `text` : résumé court (assistant, llms.txt) ; `definition` : deux phrases, affichées au clic sur l'icône. */
+export type Specialty = { icon: LucideIcon; title: string; text: string; definition: string };
 
 /* Nos spécialités : savoir-faire précis, en complément des services. */
 export const SPECIALTIES: Specialty[] = [
-  { icon: Webhook, title: "API & intégrations", text: "Relier vos outils entre eux : API REST, webhooks, services tiers." },
-  { icon: CreditCard, title: "Paiement en ligne", text: "Stripe et autres solutions : paiements, abonnements, factures." },
-  { icon: Workflow, title: "Automatisation", text: "Workflows n8n, bots et tâches répétitives qui tournent toutes seules." },
-  { icon: Building2, title: "ERP & CRM", text: "Clients, ventes, stocks : outils sur mesure ou intégration de l'existant." },
-  { icon: Boxes, title: "SaaS", text: "Concevoir et lancer votre logiciel en ligne, vendu par abonnement." },
+  {
+    icon: Webhook,
+    title: "API & intégrations",
+    text: "Relier vos outils entre eux : API REST, webhooks, services tiers.",
+    definition:
+      "Une API est une porte d'entrée qui permet à deux logiciels d'échanger des données automatiquement. Nous relions votre site à vos outils (paiement, CRM, messagerie, services tiers) pour que tout se synchronise sans ressaisie.",
+  },
+  {
+    icon: CreditCard,
+    title: "Paiement en ligne",
+    text: "Stripe et autres solutions : paiements, abonnements, factures.",
+    definition:
+      "Le paiement en ligne permet à vos clients de régler directement sur votre site, en toute sécurité. Nous intégrons Stripe ou d'autres solutions pour les achats, les abonnements et les factures automatiques.",
+  },
+  {
+    icon: Workflow,
+    title: "Automatisation",
+    text: "Workflows n8n, bots et tâches répétitives qui tournent toutes seules.",
+    definition:
+      "L'automatisation confie à des programmes les tâches répétitives que vous faites à la main chaque jour. Avec des workflows n8n ou des bots, relances, rapports et transferts de données se font tout seuls.",
+  },
+  {
+    icon: Building2,
+    title: "ERP & CRM",
+    text: "Clients, ventes, stocks : outils sur mesure ou intégration de l'existant.",
+    definition:
+      "Un ERP gère le fonctionnement interne de l'entreprise (ventes, stocks, factures) et un CRM suit la relation avec vos clients. Nous créons ces outils sur mesure ou adaptons ceux que vous utilisez déjà.",
+  },
+  {
+    icon: Boxes,
+    title: "SaaS",
+    text: "Concevoir et lancer votre logiciel en ligne, vendu par abonnement.",
+    definition:
+      "Un SaaS est un logiciel utilisé directement dans le navigateur, sans installation, et vendu par abonnement. Nous le concevons de A à Z : comptes utilisateurs, paiements, tableau de bord et mise en ligne.",
+  },
   {
     icon: Search,
     title: "Indexation",
     text: "Votre site trouvable sur Google : structure, mots-clés, données enrichies et suivi des positions.",
+    definition:
+      "L'indexation, c'est faire en sorte que Google trouve, comprenne et affiche votre site dans ses résultats. Nous soignons la structure, les mots-clés et les données enrichies, puis nous suivons vos positions.",
   },
   {
     icon: ShieldCheck,
     title: "Sécurisation",
     text: "HTTPS, pare-feu, accès limités, mots de passe chiffrés, sauvegardes et mises à jour suivies.",
+    definition:
+      "La sécurisation protège votre site, vos données et celles de vos clients contre les attaques et les pertes. HTTPS, pare-feu, accès limités, mots de passe chiffrés et sauvegardes régulières en font partie.",
   },
   {
     icon: MonitorSmartphone,
     title: "Responsive",
     text: "Le même site, net et agréable sur téléphone, tablette et ordinateur, sans rien perdre au passage.",
+    definition:
+      "Un site responsive s'adapte automatiquement à la taille de l'écran : téléphone, tablette ou ordinateur. Textes, images et boutons restent lisibles et faciles à utiliser partout.",
   },
   {
     icon: Video,
     title: "WebRTC",
     text: "Appels audio et vidéo, partage d'écran et messages en direct dans le navigateur, sans rien installer.",
+    definition:
+      "WebRTC est une technologie qui permet de passer des appels audio et vidéo directement dans le navigateur, sans rien installer. Nous l'utilisons pour les visios, le partage d'écran et la messagerie en direct.",
   },
 ];
 

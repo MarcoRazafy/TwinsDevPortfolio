@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
+  AnimatePresence,
   motion,
   useInView,
   useMotionValue,
@@ -11,7 +12,7 @@ import {
   type Variants,
 } from "motion/react";
 import Image from "next/image";
-import { ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/services";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import ProjectSteps from "./ProjectSteps";
@@ -244,17 +245,33 @@ function useEstTelephone() {
 /** Une spécialité sur téléphone : ligne en relief, icône dans le carré vert et titre, sans animation. */
 function SpecialtyRow({ item }: { item: Specialty }) {
   const Icon = item.icon;
+  const [ouverte, setOuverte] = useState(false);
+  const id = `specialite-${item.title.replace(/\W+/g, "-").toLowerCase()}`;
   return (
-    <li
-      style={{ "--accent-card": "#22c55e" } as CSSProperties}
-      className={`flex items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 ${SURFACE} ${RAISED_SM}`}
-    >
-      <Chip className="h-9 w-9 rounded-xl">
-        <Icon size={18} strokeWidth={2.2} aria-hidden />
-      </Chip>
-      <h3 className="min-w-0 font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-snug text-white/85">
-        {item.title}
-      </h3>
+    <li style={{ "--accent-card": "#22c55e" } as CSSProperties} className={`rounded-[22px] ${SURFACE} ${RAISED_SM}`}>
+      {/* Toucher la ligne : la définition s'affiche dessous, dans une fenêtre translucide */}
+      <button
+        type="button"
+        aria-expanded={ouverte}
+        aria-controls={id}
+        onClick={() => setOuverte((o) => !o)}
+        className="flex w-full cursor-pointer items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 text-left [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Chip className="h-9 w-9 rounded-xl">
+          <Icon size={18} strokeWidth={2.2} aria-hidden />
+        </Chip>
+        <h3 className="min-w-0 flex-1 font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-snug text-white/85">
+          {item.title}
+        </h3>
+        <ChevronDown size={18} aria-hidden className={`shrink-0 text-white/45 transition-transform duration-300 ${ouverte ? "rotate-180 text-accent-strong" : ""}`} />
+      </button>
+      <div id={id} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${ouverte ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <div className="min-h-0 overflow-hidden">
+          <p className="mx-3 mb-3 rounded-2xl border border-accent/20 bg-[#0b1116]/60 px-4 py-3 text-[14px] leading-relaxed text-white/75 backdrop-blur-md">
+            {item.definition}
+          </p>
+        </div>
+      </div>
     </li>
   );
 }
@@ -306,6 +323,7 @@ function SpecialtyOrbit({
   total,
   rotation,
   ouverte,
+  replie,
   basculer,
   survol,
 }: {
@@ -314,6 +332,8 @@ function SpecialtyOrbit({
   total: number;
   rotation: MotionValue<number>;
   ouverte: boolean;
+  /** Une fenêtre de définition est affichée : les titres restent repliés (la fenêtre montre déjà le nom). */
+  replie: boolean;
   basculer: () => void;
   survol: (actif: boolean) => void;
 }) {
@@ -361,24 +381,64 @@ function SpecialtyOrbit({
         onPointerLeave={sortir}
         onFocus={entrer}
         onBlur={sortir}
+        role="button"
+        aria-expanded={ouverte}
+        aria-controls="specialite-definition"
+        // Un clic (ou un toucher) ouvre la fenêtre de définition ; un second la referme
         onClick={() => {
-          if (sansSurvol()) {
+          if (!ouverte) mesurer();
+          basculer();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
             if (!ouverte) mesurer();
             basculer();
           }
         }}
-        style={{ marginLeft: actif || ouverte ? decalage : 0 }}
-        className="group absolute top-0 flex -translate-y-1/2 items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] left-0 -translate-x-[26px] [@media(hover:none)]:cursor-pointer sm:-translate-x-[28px]"
+        style={{ marginLeft: (actif || ouverte) && !replie ? decalage : 0 }}
+        className="group absolute top-0 flex -translate-y-1/2 cursor-pointer items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] left-0 -translate-x-[26px] [@media(hover:none)]:cursor-pointer sm:-translate-x-[28px]"
       >
         <Chip className="h-11 w-11 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-10px_var(--accent-card),0_0_0_5px_rgba(12,17,22,0.9)] sm:h-12 sm:w-12">
           <Icon size={19} strokeWidth={2.2} aria-hidden className="transition-transform duration-300 group-hover:scale-110" />
         </Chip>
-        <h3 className="max-w-0 overflow-hidden font-[family-name:var(--font-display)] text-[13.5px] font-semibold text-white opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-w-[18rem] group-hover:px-3.5 group-hover:opacity-100 group-focus-visible:max-w-[18rem] group-focus-visible:px-3.5 group-focus-visible:opacity-100 group-data-[ouvert=true]:max-w-[18rem] group-data-[ouvert=true]:px-3.5 group-data-[ouvert=true]:opacity-100 motion-reduce:transition-none sm:text-[14.5px]">
+        <h3 className={`max-w-0 overflow-hidden font-[family-name:var(--font-display)] text-[13.5px] font-semibold text-white opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-w-[18rem] group-hover:px-3.5 group-hover:opacity-100 group-focus-visible:max-w-[18rem] group-focus-visible:px-3.5 group-focus-visible:opacity-100 group-data-[ouvert=true]:max-w-[18rem] group-data-[ouvert=true]:px-3.5 group-data-[ouvert=true]:opacity-100 motion-reduce:transition-none sm:text-[14.5px] ${replie ? "!max-w-0 !px-0 !opacity-0" : ""}`}>
           {/* Largeur fixée : le texte ne se recompose pas pendant l'ouverture ; sur téléphone, deux lignes au plus */}
           <span ref={titre} className="block w-max max-w-[12.5rem] leading-tight sm:max-w-none sm:whitespace-nowrap">{item.title}</span>
         </h3>
       </div>
     </motion.li>
+  );
+}
+
+/** Petite fenêtre translucide : l'icône, le nom et la définition (deux phrases) d'une spécialité. */
+function FenetreDefinition({ item, reduce, fermer }: { item: Specialty; reduce: boolean; fermer: () => void }) {
+  const Icon = item.icon;
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.94, filter: "blur(6px)" }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97, filter: "blur(4px)", transition: { duration: 0.2 } }}
+      transition={{ duration: 0.45, ease: EXPO_OUT }}
+      style={{ ["--accent-card" as string]: "#22c55e" }}
+      className="pointer-events-auto relative w-[min(78%,340px)] rounded-[24px] border border-accent/25 bg-[#0b1116]/60 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9),0_0_40px_-14px_rgba(34,197,94,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl"
+    >
+      <button
+        type="button"
+        onClick={fermer}
+        aria-label="Fermer la définition"
+        className="absolute right-2.5 top-2.5 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X size={16} aria-hidden />
+      </button>
+      <div className="flex items-center gap-3 pr-8">
+        <Chip className="h-9 w-9 shrink-0 rounded-full">
+          <Icon size={17} strokeWidth={2.2} aria-hidden />
+        </Chip>
+        <p className="font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-tight text-white">{item.title}</p>
+      </div>
+      <p className="mt-3 text-[13.5px] leading-relaxed text-white/75">{item.definition}</p>
+    </motion.div>
   );
 }
 
@@ -407,6 +467,22 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
   }, [tourne, rotation]);
+  // Fenêtre de définition ouverte : un clic hors du cercle ou Échap la referme
+  useEffect(() => {
+    if (ouverte === null) return;
+    const ailleurs = (e: PointerEvent) => {
+      if (!cercle.current?.contains(e.target as Node)) setOuverte(null);
+    };
+    const echap = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOuverte(null);
+    };
+    document.addEventListener("pointerdown", ailleurs);
+    document.addEventListener("keydown", echap);
+    return () => {
+      document.removeEventListener("pointerdown", ailleurs);
+      document.removeEventListener("keydown", echap);
+    };
+  }, [ouverte]);
   return (
     <motion.div
       variants={panelIn}
@@ -455,6 +531,19 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
                   <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[46%] drop-shadow-[0_0_14px_rgba(34,197,94,0.35)]" />
                 </div>
               </div>
+              {/* Fenêtre translucide au centre du cercle : la définition de la spécialité cliquée */}
+              <div id="specialite-definition" aria-live="polite" className="pointer-events-none absolute inset-0 z-30 grid place-items-center">
+                <AnimatePresence mode="wait">
+                  {ouverte !== null && (
+                    <FenetreDefinition
+                      key={ouverte}
+                      item={SPECIALTIES[ouverte]}
+                      reduce={reduce}
+                      fermer={() => setOuverte(null)}
+                    />
+                  )}
+                </AnimatePresence>
+              </div>
               <ul>
                 {SPECIALTIES.map((s, i) => (
                   <SpecialtyOrbit
@@ -464,6 +553,7 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
                     total={SPECIALTIES.length}
                     rotation={rotation}
                     ouverte={ouverte === i}
+                    replie={ouverte !== null}
                     basculer={() => setOuverte((o) => (o === i ? null : i))}
                     survol={(actif) => {
                       survolee.current = actif;
@@ -474,8 +564,8 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
               </ul>
             </div>
             <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
-              <span className="[@media(hover:none)]:hidden">Survolez une icône</span>
-              <span className="hidden [@media(hover:none)]:inline">Touchez une icône</span>
+              <span className="[@media(hover:none)]:hidden">Cliquez sur une icône pour sa définition</span>
+              <span className="hidden [@media(hover:none)]:inline">Touchez une icône pour sa définition</span>
             </p>
           </>
         )}
