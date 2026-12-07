@@ -16,7 +16,6 @@ import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/servi
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import ProjectSteps from "./ProjectSteps";
 import SectionHead from "./SectionHead";
-import TwinsChatCard from "./TwinsChatCard";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 const VIEWPORT = { once: true, margin: "-10% 0px" } as const;
@@ -518,10 +517,6 @@ export default function ServicesSection() {
         <div className="mt-20 lg:mt-28">
           <Kicker index="03">Comment se passe un projet</Kicker>
           <ProjectSteps reduce={reduce} />
-          {/* TwinsChat, pour échanger avec nous sur le projet */}
-          <div className="mt-14 lg:mt-16">
-            <TwinsChatCard />
-          </div>
         </div>
       </div>
     </section>

@@ -7,6 +7,7 @@ import SiteFooter from "@/components/sections/SiteFooter";
 import SiteNav from "@/components/sections/SiteNav";
 import SloganSection from "@/components/sections/SloganSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
+import TwinsChatFlottant from "@/components/sections/TwinsChatFlottant";
 import PhoneStage from "@/components/phone/PhoneStage";
 import ProjectsSection from "@/components/projects/ProjectsSection";
 import StructuredData from "@/components/seo/StructuredData";
@@ -34,6 +35,8 @@ export default function Home({ searchParams }: Props) {
       {/* À l'arrivée : le téléphone seul. Les sections passées en enfants n'apparaissent qu'une fois allumé. */}
       <PhoneStage background={background}>
         <SiteNav />
+        {/* TwinsChat : bulle fixe en bas à droite, qui se déploie au survol */}
+        <TwinsChatFlottant />
         <SloganSection />
         <ProjectsSection />
         <ServicesSection />
