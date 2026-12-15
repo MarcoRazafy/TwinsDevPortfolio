@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   animate,
   motion,
@@ -95,6 +102,55 @@ export default function SlideToPowerOn({ label = "Glisser vers le haut pour allu
     else reset();
   };
 
+  /* ── Glisser, géré à la main pour marcher partout (iPhone, Android, tablettes, souris) ──
+     Le pointeur est capturé par le bouton : le geste continue même si le doigt sort du bouton.
+     Sur iPhone, Safari prend sinon le geste vertical pour un défilement de page et interrompt le glisser :
+     le défilement est bloqué sur le bouton (écouteurs « touch » non passifs, plus bas). */
+  const geste = useRef<{ id: number; depart: number; base: number; bouge: boolean } | null>(null);
+  const knobRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = knobRef.current;
+    if (!el) return;
+    const bloquer = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchstart", bloquer, { passive: false });
+    el.addEventListener("touchmove", bloquer, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", bloquer);
+      el.removeEventListener("touchmove", bloquer);
+    };
+  }, []);
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    setTouched(true);
+    if (done || (e.pointerType === "mouse" && e.button !== 0)) return;
+    y.stop(); // interrompt un petit saut d'invitation en cours
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    geste.current = { id: e.pointerId, depart: e.clientY, base: y.get(), bouge: false };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const g = geste.current;
+    if (!g || g.id !== e.pointerId || done) return;
+    const dy = e.clientY - g.depart;
+    if (Math.abs(dy) > 4) g.bouge = true;
+    y.set(Math.min(0, Math.max(-maxY, g.base + dy)));
+  };
+  const onPointerUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const g = geste.current;
+    if (!g || g.id !== e.pointerId) return;
+    geste.current = null;
+    // Un simple toucher (sans glisser) allume aussi : personne ne reste bloqué devant l'écran
+    if (!g.bouge) complete();
+    else handleDragEnd();
+  };
+  const onPointerCancel = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (geste.current?.id !== e.pointerId) return;
+    geste.current = null;
+    if (!done) reset();
+  };
+
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (done) return;
     const step = maxY / 8;
@@ -161,13 +217,12 @@ export default function SlideToPowerOn({ label = "Glisser vers le haut pour allu
           aria-valuenow={percent}
           aria-valuetext={done ? "Téléphone en cours d'allumage" : `${percent} %`}
           aria-disabled={done || undefined}
-          drag={done ? false : "y"}
-          dragConstraints={{ top: -maxY, bottom: 0 }}
-          dragElastic={0}
-          dragMomentum={false}
-          onDragEnd={handleDragEnd}
+          ref={knobRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onKeyDown={handleKeyDown}
-          onPointerDown={() => setTouched(true)}
           onFocus={(e) => {
             if (!e.currentTarget.matches(":focus-visible")) return;
             setTouched(true);
@@ -175,7 +230,17 @@ export default function SlideToPowerOn({ label = "Glisser vers le haut pour allu
           }}
           onBlur={() => setKeyboard(false)}
           whileTap={done ? undefined : { scale: 0.96 }}
-          style={{ y, width: KNOB, height: KNOB, backgroundColor: knobBg, color: knobColor }}
+          style={{
+            y,
+            width: KNOB,
+            height: KNOB,
+            backgroundColor: knobBg,
+            color: knobColor,
+            touchAction: "none",
+            WebkitUserSelect: "none",
+            WebkitTouchCallout: "none",
+            WebkitTapHighlightColor: "transparent",
+          }}
           className="relative z-10 flex cursor-grab items-center justify-center rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.45)] outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           {/* Halo qui pulse : « touchez-moi » */}
