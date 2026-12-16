@@ -93,7 +93,8 @@ export default function FaqLivre() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
               key={choix ?? "accueil"}
-              className="flex flex-1 origin-left flex-col [backface-visibility:hidden]"
+              // Réponse : centrée dans la page avec ses flèches (marges automatiques partagées avec le pied de page)
+              className={`flex origin-left flex-col [backface-visibility:hidden] ${choix === null ? "flex-1" : "mt-auto"}`}
               initial={reduce ? { opacity: 0 } : { opacity: 0, rotateY: 55, x: 24 }}
               animate={reduce ? { opacity: 1 } : { opacity: 1, rotateY: 0, x: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, rotateY: -35, x: -16 }}
