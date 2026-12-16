@@ -146,7 +146,6 @@ export default function ContactSection() {
               Parlons de <span className="text-glow">votre projet</span>
             </>
           }
-          lede="Une question, une idée ? On vous répond franchement, avec des questions précises et, si le projet nous correspond, un devis."
         />
 
         <form
