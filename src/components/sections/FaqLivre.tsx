@@ -105,24 +105,27 @@ export default function FaqLivre() {
                   <h3 className="font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-snug tracking-[-0.015em]">
                     {item.question}
                   </h3>
-                  {/* Lettrine verte : l'ouverture d'un chapitre */}
-                  <p className="mt-4 text-[15.5px] leading-relaxed text-muted first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:font-[family-name:var(--font-display)] first-letter:text-[3.4rem] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-accent-strong">
-                    {item.answer}
-                  </p>
-                  {/* La réponse parle de TwinsChat : un lien direct vers l'application */}
-                  {item.answer.includes("TwinsChat") && (
-                    <a
-                      href={TWINSCHAT_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Ouvrir TwinsChat (nouvel onglet)"
-                      className="group mt-5 inline-flex min-h-11 items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-7" />
-                      <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold text-white">TwinsChat</span>
-                      <ArrowUpRight size={16} aria-hidden className="text-white/45 transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-strong" />
-                    </a>
-                  )}
+                  {/* Réponse centrée dans l'espace entre la question (en haut) et les flèches */}
+                  <div className="my-auto flex flex-col py-6">
+                    {/* Lettrine verte : l'ouverture d'un chapitre */}
+                    <p className="text-[15.5px] leading-relaxed text-muted first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:font-[family-name:var(--font-display)] first-letter:text-[3.4rem] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-accent-strong">
+                      {item.answer}
+                    </p>
+                    {/* La réponse parle de TwinsChat : un lien direct vers l'application */}
+                    {item.answer.includes("TwinsChat") && (
+                      <a
+                        href={TWINSCHAT_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Ouvrir TwinsChat (nouvel onglet)"
+                        className="group mt-5 inline-flex min-h-11 items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-7" />
+                        <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold text-white">TwinsChat</span>
+                        <ArrowUpRight size={16} aria-hidden className="text-white/45 transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-strong" />
+                      </a>
+                    )}
+                  </div>
                 </>
               ) : (
                 <>
