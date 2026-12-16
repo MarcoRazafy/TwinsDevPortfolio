@@ -20,7 +20,7 @@ export const FAQ: Faq[] = [
   {
     question: "Comment échange-t-on pendant le projet ?",
     answer:
-      "Sur WhatsApp, pour des échanges simples et rapides au quotidien : questions, validations, captures d'écran. Bientôt, vous pourrez aussi suivre votre projet depuis notre application de suivi : l'avancement, les étapes validées et les prochaines livraisons, au même endroit.",
+      "Sur TwinsChat, notre application de messagerie : téléchargez-la, créez votre compte, et c'est là qu'on parle de votre projet au quotidien (questions, validations, captures d'écran). Pour un premier contact, vous pouvez aussi nous écrire par e-mail ou sur LinkedIn.",
   },
   {
     question: "Comment être sûr que le projet sera livré ?",
@@ -69,6 +69,6 @@ export const ASSISTANT_FAQ: Faq[] = [
   {
     question: "Peut-on travailler ensemble à distance ?",
     answer:
-      "Oui. Les échanges se font sur WhatsApp ou en visio, et vous suivez l'avancement du projet sur une adresse de test accessible à tout moment.",
+      "Oui. Les échanges se font sur TwinsChat ou en visio, et vous suivez l'avancement du projet sur une adresse de test accessible à tout moment.",
   },
 ];

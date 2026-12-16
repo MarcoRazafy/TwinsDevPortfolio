@@ -68,8 +68,8 @@ export function localReply(messages: Message[], projects: Project[], categories:
     return `${faq("Avec quels clients")} Tu es basé où, et c'est pour quel genre de projet ?`;
   }
 
-  if (has(text, ["whatsapp", "echange*", "communiqu*", "suivre", "suivi", "joindre", "pendant le projet"])) {
-    return `${faq("Comment échange-t-on")} Tu préfères qu'on te contacte sur WhatsApp ?`;
+  if (has(text, ["whatsapp", "twinschat", "echange*", "communiqu*", "suivre", "suivi", "joindre", "pendant le projet"])) {
+    return `${faq("Comment échange-t-on")} Tu veux télécharger TwinsChat pour en parler ?`;
   }
 
   // « Combien de projets ? » : avant la règle des prix (qui réagit aussi à « combien »)

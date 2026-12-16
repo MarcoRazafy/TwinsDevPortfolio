@@ -162,7 +162,10 @@ export type Step = { title: string; text: string };
 
 /* Déroulé d'un projet, dans l'ordre. */
 export const STEPS: Step[] = [
-  { title: "Échange", text: "Vous nous donnez les détails de votre projet : vos objectifs, vos besoins et vos contraintes." },
+  {
+    title: "Échange",
+    text: "Vous nous donnez les détails de votre projet, sur TwinsChat : vos objectifs, vos besoins et vos contraintes.",
+  },
   {
     title: "Analyse et plan",
     text: "On étudie votre demande et on choisit les bonnes solutions techniques. Vous recevez un plan clair, avec les étapes, les délais et le devis.",
