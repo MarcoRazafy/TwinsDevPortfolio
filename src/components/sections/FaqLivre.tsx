@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import { FAQ } from "@/lib/faq";
+import { TWINSCHAT_URL } from "@/lib/twinschat";
 
 /* Numéro de page « imprimé » de chaque réponse (le sommaire est en page 2, la page d'accueil du livre en 3). */
 const page = (i: number) => String(4 + i * 2).padStart(2, "0");
@@ -93,8 +94,7 @@ export default function FaqLivre() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
               key={choix ?? "accueil"}
-              // Réponse : centrée dans la page avec ses flèches (marges automatiques partagées avec le pied de page)
-              className={`flex origin-left flex-col [backface-visibility:hidden] ${choix === null ? "flex-1" : "mt-auto"}`}
+              className={`flex origin-left flex-col [backface-visibility:hidden] ${choix === null ? "flex-1" : ""}`}
               initial={reduce ? { opacity: 0 } : { opacity: 0, rotateY: 55, x: 24 }}
               animate={reduce ? { opacity: 1 } : { opacity: 1, rotateY: 0, x: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, rotateY: -35, x: -16 }}
@@ -109,7 +109,20 @@ export default function FaqLivre() {
                   <p className="mt-4 text-[15.5px] leading-relaxed text-muted first-letter:float-left first-letter:mr-2.5 first-letter:mt-1 first-letter:font-[family-name:var(--font-display)] first-letter:text-[3.4rem] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-accent-strong">
                     {item.answer}
                   </p>
-
+                  {/* La réponse parle de TwinsChat : un lien direct vers l'application */}
+                  {item.answer.includes("TwinsChat") && (
+                    <a
+                      href={TWINSCHAT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Ouvrir TwinsChat (nouvel onglet)"
+                      className="group mt-6 inline-flex min-h-11 items-center gap-2.5 self-start rounded-full border border-white/10 bg-white/[0.03] py-2 pl-3 pr-4 transition-colors duration-200 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Image src="/brand/twinschat-logo.webp" alt="" width={407} height={330} className="h-auto w-7" />
+                      <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold text-white">TwinsChat</span>
+                      <ArrowUpRight size={16} aria-hidden className="text-white/45 transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-strong" />
+                    </a>
+                  )}
                 </>
               ) : (
                 <>
@@ -134,9 +147,10 @@ export default function FaqLivre() {
             </motion.article>
           </AnimatePresence>
 
-          {/* Hors de la page animée : le focus clavier reste sur ces boutons quand la page tourne */}
+          {/* Hors de la page animée : le focus clavier reste sur ces boutons quand la page tourne.
+              my-auto : les flèches descendent un peu sous le texte, sans coller au pied de page */}
           {choix !== null && (
-            <div className="flex items-center justify-between gap-3 pt-8">
+            <div className="my-auto flex items-center justify-between gap-3 pt-8">
               <Feuilleter sens="precedent" disabled={choix === 0} onClick={() => ouvrir(choix - 1)} />
               <Feuilleter sens="suivant" disabled={choix === FAQ.length - 1} onClick={() => ouvrir(choix + 1)} />
             </div>
