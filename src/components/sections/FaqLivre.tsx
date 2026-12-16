@@ -88,7 +88,7 @@ export default function FaqLivre() {
           ref={pageDroite}
           id="faq-page"
           aria-live="polite"
-          className="relative flex scroll-mt-24 flex-col border-t border-white/10 p-7 [perspective:1800px] sm:p-10 lg:min-h-[640px] lg:border-t-0 lg:pl-14"
+          className="relative flex scroll-mt-24 flex-col border-t border-white/10 p-7 [perspective:1800px] sm:p-10 lg:min-h-[560px] lg:border-t-0 lg:pl-14"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
@@ -101,20 +101,7 @@ export default function FaqLivre() {
             >
               {item && choix !== null ? (
                 <>
-                  {/* Planche illustrée, comme la photo d'un livre d'art */}
-                  <div className="relative grid h-36 place-items-center overflow-hidden rounded-2xl border border-white/[0.06] bg-[radial-gradient(circle_at_50%_60%,rgba(34,197,94,0.35),rgba(34,197,94,0.06)_45%,transparent_70%)] sm:h-44">
-                    <span
-                      aria-hidden
-                      className="font-[family-name:var(--font-display)] text-[5.5rem] font-bold leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(74,222,128,0.75)] sm:text-[6.5rem]"
-                    >
-                      {num(choix)}
-                    </span>
-                    <span aria-hidden className="absolute bottom-3 right-4 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/40">
-                      Question {num(choix)} / {num(FAQ.length - 1)}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-7 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-snug tracking-[-0.015em]">
+                  <h3 className="font-[family-name:var(--font-display)] text-[1.45rem] font-semibold leading-snug tracking-[-0.015em]">
                     {item.question}
                   </h3>
                   {/* Lettrine verte : l'ouverture d'un chapitre */}
@@ -153,7 +140,12 @@ export default function FaqLivre() {
               <Feuilleter sens="suivant" disabled={choix === FAQ.length - 1} onClick={() => ouvrir(choix + 1)} />
             </div>
           )}
-          <PiedDePage gauche="TwinsDev" numero={choix === null ? "03" : page(choix)} droite />
+          <PiedDePage
+            gauche="TwinsDev"
+            numero={choix === null ? "03" : page(choix)}
+            droite
+            repere={choix === null ? undefined : `Question ${num(choix)} / ${num(FAQ.length - 1)}`}
+          />
         </div>
       </div>
     </div>
@@ -181,16 +173,16 @@ function Feuilleter({ sens, disabled, onClick }: { sens: "precedent" | "suivant"
   );
 }
 
-/** Pied de page « imprimé » : titre courant et numéro de page, comme dans un livre. */
-function PiedDePage({ gauche, numero, droite = false }: { gauche: string; numero: string; droite?: boolean }) {
+/** Pied de page « imprimé » : titre courant et numéro de page ; à droite, un repère discret (« Question 01 / 05 »). */
+function PiedDePage({ gauche, numero, droite = false, repere }: { gauche: string; numero: string; droite?: boolean; repere?: string }) {
   return (
-    <p
-      aria-hidden
-      className={`mt-auto flex items-center gap-3 pt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30 ${droite ? "flex-row-reverse" : ""}`}
-    >
-      <span className="tabular-nums text-white/45">{numero}</span>
-      <span className="h-px w-6 bg-white/15" />
-      <span>{gauche}</span>
+    <p aria-hidden className="mt-auto flex items-center gap-3 pt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-white/30">
+      {repere && <span className="tabular-nums">{repere}</span>}
+      <span className={`flex items-center gap-3 ${droite ? "ml-auto flex-row-reverse" : ""}`}>
+        <span className="tabular-nums text-white/45">{numero}</span>
+        <span className="h-px w-6 bg-white/15" />
+        <span>{gauche}</span>
+      </span>
     </p>
   );
 }
