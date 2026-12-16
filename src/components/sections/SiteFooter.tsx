@@ -2,9 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
-import { SECTIONS, SITE } from "@/lib/site";
+import { SITE } from "@/lib/site";
 import { TWINSCHAT_URL } from "@/lib/twinschat";
 import Year from "./Year";
+
+/** Liens du pied de page, dans l'ordre de la page (plus détaillés que le menu du haut). */
+const LIENS = [
+  { href: "#projets", label: "Projets" },
+  { href: "#services", label: "Services" },
+  { href: "#specialites", label: "Spécialités" },
+  { href: "#deroule", label: "Plan" },
+  { href: "#apropos", label: "Équipe" },
+  { href: "#avis", label: "Avis" },
+  { href: "#faq", label: "FAQ" },
+  { href: "#contact", label: "Contact" },
+] as const;
 
 /** Pied de page : liens à gauche, e-mail et téléphones à droite ; puis les cartes TwinsDev, LinkedIn et TwinsChat ; mentions légales en bas. */
 export default function SiteFooter() {
@@ -16,20 +28,20 @@ export default function SiteFooter() {
           {/* ── Liens à gauche ; e-mail et téléphones à droite ── */}
           {/* min-h-11 : une cible assez haute pour le doigt, même si le texte ne fait qu'une ligne */}
           <nav aria-label="Pied de page" className="flex flex-wrap gap-x-5 gap-y-1 text-[14px] text-muted sm:self-start">
-            {SECTIONS.map((s) => (
+            {LIENS.map((l) => (
               <a
-                key={s.id}
-                href={`#${s.id}`}
+                key={l.href}
+                href={l.href}
                 className="inline-flex min-h-11 items-center rounded-md px-1 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {s.label}
+                {l.label}
               </a>
             ))}
           </nav>
           {/* Coordonnées : « Tél : » en gras, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
           <div className="flex flex-col items-start sm:justify-self-end">
             {SITE.phones.length > 0 && (
-              <p className="flex flex-wrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-bold text-white">
+              <p className="flex flex-wrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-bold text-muted">
                 <span>Tél :</span>
                 {SITE.phones.map((p, i) => (
                   <span key={p.tel} className="inline-flex items-center gap-x-2">
@@ -53,9 +65,9 @@ export default function SiteFooter() {
               <a
                 href={`mailto:${SITE.email}`}
                 aria-label={`Écrire à ${SITE.email}`}
-                className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[15px] text-white/70 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[15px] text-muted transition-colors duration-200 hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Mail size={19} strokeWidth={1.8} aria-hidden className="text-white/70 transition-colors group-hover:text-accent-strong" />
+                <Mail size={19} strokeWidth={1.8} aria-hidden className="text-muted transition-colors group-hover:text-accent-strong" />
                 {SITE.email}
               </a>
             )}

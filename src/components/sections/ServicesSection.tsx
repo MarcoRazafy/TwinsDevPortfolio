@@ -296,12 +296,12 @@ export default function ServicesSection() {
         </div>
 
         {/* ── 02 · Nos spécialités ── */}
-        <div className="mt-20 lg:mt-28">
+        <div id="specialites" className="mt-20 scroll-mt-24 lg:mt-28">
           <SpecialtiesPanel reduce={reduce} />
         </div>
 
         {/* ── 03 · Déroulé d'un projet ── */}
-        <div className="mt-20 lg:mt-28">
+        <div id="deroule" className="mt-20 scroll-mt-24 lg:mt-28">
           <Kicker index="03">Comment se passe un projet</Kicker>
           <ProjectSteps reduce={reduce} />
         </div>
