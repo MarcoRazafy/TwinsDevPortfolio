@@ -1,18 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-  type Variants,
-} from "motion/react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import Image from "next/image";
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/services";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import ProjectSteps from "./ProjectSteps";
@@ -34,24 +25,6 @@ const cardIn: Variants = {
     transition: { type: "spring", stiffness: 90, damping: 16, delay: (i % 3) * 0.1 + Math.floor(i / 3) * 0.06 },
   }),
 };
-const panelIn: Variants = {
-  hidden: { opacity: 0, y: 36 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EXPO_OUT } },
-};
-const sweepIn: Variants = {
-  hidden: { x: "0%" },
-  show: { x: "420%", transition: { duration: 1.8, ease: [0.45, 0, 0.2, 1], delay: 0.35 } },
-};
-/* Les spécialités apparaissent une à une sur le cercle */
-const orbitIn: Variants = {
-  hidden: { opacity: 0, scale: 0.3 },
-  show: (i: number) => ({ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 260, damping: 18, delay: 0.3 + i * 0.07 } }),
-};
-
-/* ── Carré numéroté (la couleur vient de --accent-card) ── */
-const CHIP: CSSProperties = {
-  background: "linear-gradient(145deg, color-mix(in srgb, var(--accent-card) 45%, white), var(--accent-card) 58%, color-mix(in srgb, var(--accent-card) 70%, #0f766e))",
-};
 
 /** Repère de partie : « 01 — Ce qu'on fait ». */
 function Kicker({ index, children, className = "" }: { index: string; children: ReactNode; className?: string }) {
@@ -61,20 +34,6 @@ function Kicker({ index, children, className = "" }: { index: string; children: 
       <span aria-hidden className="h-px w-8 bg-gradient-to-r from-accent/60 to-transparent" />
       {children}
     </p>
-  );
-}
-
-/** Carré en dégradé (icône), avec un reflet qui le traverse au survol. */
-function Chip({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <span
-      aria-hidden
-      style={CHIP}
-      className={`relative grid shrink-0 place-items-center overflow-hidden text-[#03140c] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_12px_26px_-12px_var(--accent-card)] ${className}`}
-    >
-      {children}
-      <span className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(100deg,transparent_25%,rgba(255,255,255,0.7)_50%,transparent_75%)] transition-transform duration-700 ease-out group-hover:translate-x-full" />
-    </span>
   );
 }
 
@@ -228,351 +187,89 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
   );
 }
 
-/** Vrai sur un écran de téléphone (moins de 640 px de large) ; faux pendant le rendu serveur. */
-const TELEPHONE = "(max-width: 639px)";
-function useEstTelephone() {
-  return useSyncExternalStore(
-    (changer) => {
-      const mq = window.matchMedia(TELEPHONE);
-      mq.addEventListener("change", changer);
-      return () => mq.removeEventListener("change", changer);
-    },
-    () => window.matchMedia(TELEPHONE).matches,
-    () => false,
-  );
-}
+/* Les cases de la grille apparaissent une à une */
+const celluleIn: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.6, ease: EXPO_OUT, delay: 0.05 + i * 0.05 } }),
+};
 
-/** Une spécialité sur téléphone : ligne en relief, icône dans le carré vert et titre, sans animation. */
-function SpecialtyRow({ item }: { item: Specialty }) {
+/**
+ * Une spécialité dans une case de la grille, présentée comme un logo : icône et nom en blanc. Au survol, au
+ * focus clavier ou d'un toucher (un second la referme), l'icône passe au vert et la définition (deux phrases)
+ * se déplie sous le nom.
+ */
+function SpecialtyCell({ item, index, reduce }: { item: Specialty; index: number; reduce: boolean }) {
   const Icon = item.icon;
   const [ouverte, setOuverte] = useState(false);
-  const id = `specialite-${item.title.replace(/\W+/g, "-").toLowerCase()}`;
+  const id = `specialite-${index}`;
   return (
-    <li style={{ "--accent-card": "#22c55e" } as CSSProperties} className={`rounded-[22px] ${SURFACE} ${RAISED_SM}`}>
-      {/* Toucher la ligne : la définition s'affiche dessous, dans une fenêtre translucide */}
+    <motion.li
+      variants={celluleIn}
+      custom={index}
+      initial={reduce ? false : "hidden"}
+      whileInView="show"
+      viewport={VIEWPORT}
+      className="bg-[#0a0d12] sm:last:odd:col-span-2 lg:last:odd:col-span-1"
+    >
       <button
         type="button"
         aria-expanded={ouverte}
         aria-controls={id}
-        onClick={() => setOuverte((o) => !o)}
-        className="flex w-full cursor-pointer items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 text-left [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Chip className="h-9 w-9 rounded-xl">
-          <Icon size={18} strokeWidth={2.2} aria-hidden />
-        </Chip>
-        <h3 className="min-w-0 flex-1 font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-snug text-white/85">
-          {item.title}
-        </h3>
-        <ChevronDown size={18} aria-hidden className={`shrink-0 text-white/45 transition-transform duration-300 ${ouverte ? "rotate-180 text-accent-strong" : ""}`} />
-      </button>
-      <div id={id} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${ouverte ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-        <div className="min-h-0 overflow-hidden">
-          <p className="mx-3 mb-3 rounded-2xl border border-accent/20 bg-[#0b1116]/60 px-4 py-3 text-[14px] leading-relaxed text-white/75 backdrop-blur-md">
-            {item.definition}
-          </p>
-        </div>
-      </div>
-    </li>
-  );
-}
-
-/**
- * Liaisons entre le logo et chaque spécialité : des traits qui partent du disque central et tournent avec
- * les icônes, parcourus par un flux en pointillés (du logo vers la spécialité). Le trait de la spécialité
- * survolée s'allume.
- */
-function Liaisons({ rotation, total, active, reduce }: { rotation: MotionValue<number>; total: number; active: number | null; reduce: boolean }) {
-  return (
-    <motion.div aria-hidden style={{ rotate: rotation }} className="pointer-events-none absolute inset-0">
-      <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
-        <defs>
-          <filter id="liaison-lueur" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="0.6" />
-          </filter>
-        </defs>
-        {Array.from({ length: total }, (_, i) => {
-          const angle = ((-90 + (i * 360) / total) * Math.PI) / 180;
-          const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-          const x1 = +(50 + 19.6 * cos).toFixed(3);
-          const y1 = +(50 + 19.6 * sin).toFixed(3);
-          const x2 = +(50 + 35.6 * cos).toFixed(3);
-          const y2 = +(50 + 35.6 * sin).toFixed(3);
-          const allume = active === i;
-          return (
-            <g key={i} className="transition-opacity duration-300" opacity={active === null || allume ? 1 : 0.45}>
-              {allume && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4ade80" strokeWidth={1.4} strokeLinecap="round" filter="url(#liaison-lueur)" opacity={0.7} />}
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={allume ? "#4ade80" : "rgba(74,222,128,0.3)"} strokeWidth={allume ? 0.5 : 0.35} strokeLinecap="round" strokeDasharray={allume ? undefined : "1.1 1.4"}>
-                {!reduce && !allume && <animate attributeName="stroke-dashoffset" from="0" to="-5" dur="1.8s" repeatCount="indefinite" />}
-              </line>
-              <circle cx={x1} cy={y1} r={allume ? 0.9 : 0.6} fill="#4ade80" />
-            </g>
-          );
-        })}
-      </svg>
-    </motion.div>
-  );
-}
-
-/**
- * Une spécialité sur le cercle qui tourne : seule l'icône ronde est visible ; au survol (ou au focus clavier,
- * ou d'un toucher sur téléphone) le cercle s'arrête et une pilule s'ouvre depuis l'icône pour dévoiler le titre.
- */
-function SpecialtyOrbit({
-  item,
-  index,
-  total,
-  rotation,
-  ouverte,
-  replie,
-  basculer,
-  survol,
-}: {
-  item: Specialty;
-  index: number;
-  total: number;
-  rotation: MotionValue<number>;
-  ouverte: boolean;
-  /** Une fenêtre de définition est affichée : les titres restent repliés (la fenêtre montre déjà le nom). */
-  replie: boolean;
-  basculer: () => void;
-  survol: (actif: boolean) => void;
-}) {
-  const Icon = item.icon;
-  const depart = -90 + (index * 360) / total; // la première en haut
-  const left = useTransform(rotation, (r) => `${(50 + 41 * Math.cos(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
-  const top = useTransform(rotation, (r) => `${(50 + 41 * Math.sin(((depart + r) * Math.PI) / 180)).toFixed(3)}%`);
-  const pilule = useRef<HTMLDivElement>(null);
-  const titre = useRef<HTMLSpanElement>(null);
-  const [actif, setActif] = useState(false);
-  // Le titre s'ouvre toujours à droite de l'icône ; si la place manque au bord du panneau,
-  // la pilule glisse vers la gauche juste ce qu'il faut pour rester entière
-  const [decalage, setDecalage] = useState(0);
-  const mesurer = () => {
-    const el = pilule.current;
-    const cadre = el?.closest("[data-orbite-cadre]")?.getBoundingClientRect();
-    if (!el || !cadre || !titre.current) return;
-    const bordGauche = el.getBoundingClientRect().left;
-    const largeur = el.offsetWidth + titre.current.offsetWidth + 28; // icône + titre + marges du titre
-    const deborde = bordGauche + largeur - (cadre.right - 12);
-    setDecalage(deborde > 0 ? -Math.min(deborde, bordGauche - cadre.left - 12) : 0);
-  };
-  const entrer = () => {
-    mesurer();
-    setActif(true);
-    survol(true);
-  };
-  const sortir = () => {
-    setActif(false);
-    survol(false);
-  };
-
-  return (
-    <motion.li
-      variants={orbitIn}
-      custom={index}
-      style={{ left, top, ["--accent-card" as string]: "#22c55e" }}
-      className="absolute z-0 h-0 w-0 has-[:hover]:z-20 has-[:focus-visible]:z-20 has-[[data-ouvert=true]]:z-20"
-    >
-      <div
-        ref={pilule}
-        tabIndex={0}
         data-ouvert={ouverte}
-        onPointerEnter={entrer}
-        onPointerLeave={sortir}
-        onFocus={entrer}
-        onBlur={sortir}
-        role="button"
-        aria-expanded={ouverte}
-        aria-controls="specialite-definition"
-        // Un clic (ou un toucher) ouvre la fenêtre de définition ; un second la referme
-        onClick={() => {
-          if (!ouverte) mesurer();
-          basculer();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            if (!ouverte) mesurer();
-            basculer();
-          }
-        }}
-        style={{ marginLeft: (actif || ouverte) && !replie ? decalage : 0 }}
-        className="group absolute top-0 flex -translate-y-1/2 cursor-pointer items-center rounded-full border border-transparent p-1 outline-none transition-[background-color,border-color,box-shadow,margin] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [-webkit-tap-highlight-color:transparent] hover:border-accent/30 hover:bg-[#0c1116]/95 hover:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] focus-visible:border-accent/30 focus-visible:bg-[#0c1116]/95 focus-visible:ring-2 focus-visible:ring-ring data-[ouvert=true]:border-accent/30 data-[ouvert=true]:bg-[#0c1116]/95 data-[ouvert=true]:shadow-[0_16px_32px_-14px_rgba(0,0,0,0.95),0_0_26px_-10px_rgba(34,197,94,0.7)] left-0 -translate-x-[26px] [@media(hover:none)]:cursor-pointer sm:-translate-x-[28px]"
+        onClick={() => setOuverte((o) => !o)}
+        className="group relative flex h-full min-h-[220px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden px-6 py-8 text-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-h-[250px]"
       >
-        <Chip className="h-11 w-11 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-10px_var(--accent-card),0_0_0_5px_rgba(12,17,22,0.9)] sm:h-12 sm:w-12">
-          <Icon size={19} strokeWidth={2.2} aria-hidden className="transition-transform duration-300 group-hover:scale-110" />
-        </Chip>
-        <h3 className={`max-w-0 overflow-hidden font-[family-name:var(--font-display)] text-[13.5px] font-semibold text-white opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-w-[18rem] group-hover:px-3.5 group-hover:opacity-100 group-focus-visible:max-w-[18rem] group-focus-visible:px-3.5 group-focus-visible:opacity-100 group-data-[ouvert=true]:max-w-[18rem] group-data-[ouvert=true]:px-3.5 group-data-[ouvert=true]:opacity-100 motion-reduce:transition-none sm:text-[14.5px] ${replie ? "!max-w-0 !px-0 !opacity-0" : ""}`}>
-          {/* Largeur fixée : le texte ne se recompose pas pendant l'ouverture ; sur téléphone, deux lignes au plus */}
-          <span ref={titre} className="block w-max max-w-[12.5rem] leading-tight sm:max-w-none sm:whitespace-nowrap">{item.title}</span>
-        </h3>
-      </div>
+        {/* Lueur verte qui s'allume au survol */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,rgba(34,197,94,0.14),transparent_72%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[ouvert=true]:opacity-100"
+        />
+        {/* Le « logo » : icône et nom */}
+        <span className="relative flex items-center gap-3 text-white">
+          <Icon
+            size={30}
+            strokeWidth={1.9}
+            aria-hidden
+            className="shrink-0 transition-colors duration-300 group-hover:text-accent-strong group-focus-visible:text-accent-strong group-data-[ouvert=true]:text-accent-strong"
+          />
+          <span className="font-[family-name:var(--font-display)] text-[1.35rem] font-bold tracking-[-0.03em] sm:text-[1.45rem]">
+            {item.title}
+          </span>
+        </span>
+        {/* Définition : se déplie sous le nom (la case garde sa taille, rien ne saute autour) */}
+        <span
+          id={id}
+          className="relative grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] group-data-[ouvert=true]:grid-rows-[1fr] motion-reduce:transition-none"
+        >
+          <span className="min-h-0 overflow-hidden">
+            <span className="block max-w-[34ch] pt-4 text-[13.5px] leading-relaxed text-white/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[ouvert=true]:opacity-100 motion-reduce:transition-none">
+              {item.definition}
+            </span>
+          </span>
+        </span>
+      </button>
     </motion.li>
   );
 }
 
-/** Petite fenêtre translucide : l'icône, le nom et la définition (deux phrases) d'une spécialité. */
-function FenetreDefinition({ item, reduce, fermer }: { item: Specialty; reduce: boolean; fermer: () => void }) {
-  const Icon = item.icon;
-  return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.94, filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97, filter: "blur(4px)", transition: { duration: 0.2 } }}
-      transition={{ duration: 0.45, ease: EXPO_OUT }}
-      style={{ ["--accent-card" as string]: "#22c55e" }}
-      className="pointer-events-auto relative w-[min(78%,340px)] rounded-[24px] border border-accent/25 bg-[#0b1116]/60 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9),0_0_40px_-14px_rgba(34,197,94,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl"
-    >
-      <button
-        type="button"
-        onClick={fermer}
-        aria-label="Fermer la définition"
-        className="absolute right-2.5 top-2.5 grid h-9 w-9 cursor-pointer place-items-center rounded-full text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <X size={16} aria-hidden />
-      </button>
-      <div className="flex items-center gap-3 pr-8">
-        <Chip className="h-9 w-9 shrink-0 rounded-full">
-          <Icon size={17} strokeWidth={2.2} aria-hidden />
-        </Chip>
-        <p className="font-[family-name:var(--font-display)] text-[1.02rem] font-semibold leading-tight text-white">{item.title}</p>
-      </div>
-      <p className="mt-3 text-[13.5px] leading-relaxed text-white/75">{item.definition}</p>
-    </motion.div>
-  );
-}
-
-/** Panneau « Nos spécialités » : titre et liste des spécialités, au milieu. */
+/** « Nos spécialités » : une grille de cases séparées par des traits fins, sans panneau de fond. */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
-  const [ouverte, setOuverte] = useState<number | null>(null);
-  const estTelephone = useEstTelephone();
-  // Le cercle fait un tour par minute ; il s'arrête quand une spécialité est survolée ou ouverte
-  const rotation = useMotionValue(0);
-  const survolee = useRef(false);
-  const [liee, setLiee] = useState<number | null>(null);
-  const cercle = useRef<HTMLDivElement>(null);
-  const visible = useInView(cercle);
-  const tourne = !estTelephone && !reduce && visible && ouverte === null;
-  useEffect(() => {
-    // La boucle n'existe que lorsque le cercle tourne : hors écran, sur téléphone ou spécialité ouverte, rien ne s'exécute
-    if (!tourne) return;
-    let raf = 0;
-    let avant = 0;
-    const pas = (ts: number) => {
-      raf = requestAnimationFrame(pas);
-      const delta = avant ? Math.min(ts - avant, 50) : 0;
-      avant = ts;
-      if (!survolee.current) rotation.set((rotation.get() + delta * 0.006) % 360);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-  }, [tourne, rotation]);
-  // Fenêtre de définition ouverte : un clic hors du cercle ou Échap la referme
-  useEffect(() => {
-    if (ouverte === null) return;
-    const ailleurs = (e: PointerEvent) => {
-      if (!cercle.current?.contains(e.target as Node)) setOuverte(null);
-    };
-    const echap = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOuverte(null);
-    };
-    document.addEventListener("pointerdown", ailleurs);
-    document.addEventListener("keydown", echap);
-    return () => {
-      document.removeEventListener("pointerdown", ailleurs);
-      document.removeEventListener("keydown", echap);
-    };
-  }, [ouverte]);
   return (
-    <motion.div
-      variants={panelIn}
-      initial={reduce ? false : "hidden"}
-      whileInView="show"
-      viewport={VIEWPORT}
-      data-orbite-cadre
-      className="relative isolate overflow-hidden rounded-[32px] border border-white/10 bg-[#070a10] p-6 sm:p-8 lg:p-12"
-    >
-      {/* Lueurs, trame et reflet qui balaie le panneau une seule fois */}
-      <div aria-hidden className="pointer-events-none absolute -bottom-56 left-1/2 -z-10 h-[30rem] w-[min(60rem,140%)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.22),rgba(45,212,191,0.07)_55%,transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 -z-10 h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(closest-side,rgba(45,212,191,0.12),transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(55%_70%_at_15%_30%,#000,transparent)]" />
-      {!reduce && (
-        <motion.div
-          aria-hidden
-          variants={sweepIn}
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-[linear-gradient(100deg,transparent,rgba(134,239,172,0.09),transparent)]"
-        />
-      )}
-
-      {/* Titre et spécialités, au milieu du panneau */}
-      <div className="mx-auto w-full max-w-[760px]">
-        <Kicker index="02" className="justify-center">
-          Nos spécialités
-        </Kicker>
-        {estTelephone ? (
-          /* Sur téléphone : une simple liste, sans animation */
-          <ul className="flex flex-col gap-3">
-            {SPECIALTIES.map((s) => (
-              <SpecialtyRow key={s.title} item={s} />
-            ))}
-          </ul>
-        ) : (
-          <>
-            {/* Les icônes en cercle autour du logo */}
-            <div ref={cercle} className="relative mx-auto aspect-square w-full max-w-[500px]">
-              <div aria-hidden className="absolute inset-[9%] rounded-full border border-dashed border-white/[0.09]" />
-              <div
-                aria-hidden
-                className="absolute inset-[9%] animate-[spin_36s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(74,222,128,0.5)_40deg,transparent_80deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-1.5px),#000_calc(100%-1px))] motion-reduce:animate-none"
-              />
-              <Liaisons rotation={rotation} total={SPECIALTIES.length} active={liee ?? ouverte} reduce={reduce} />
-              <div aria-hidden className={`absolute inset-[31%] grid place-items-center rounded-full ${SURFACE} ${RAISED}`}>
-                <div className={`grid h-[78%] w-[78%] place-items-center rounded-full bg-[radial-gradient(circle,rgba(34,197,94,0.16),transparent_70%)] ${INSET}`}>
-                  <Image src="/brand/twinsdev-mark-v3.webp" alt="" width={747} height={382} className="h-auto w-[46%] drop-shadow-[0_0_14px_rgba(34,197,94,0.35)]" />
-                </div>
-              </div>
-              {/* Fenêtre translucide au centre du cercle : la définition de la spécialité cliquée */}
-              <div id="specialite-definition" aria-live="polite" className="pointer-events-none absolute inset-0 z-30 grid place-items-center">
-                <AnimatePresence mode="wait">
-                  {ouverte !== null && (
-                    <FenetreDefinition
-                      key={ouverte}
-                      item={SPECIALTIES[ouverte]}
-                      reduce={reduce}
-                      fermer={() => setOuverte(null)}
-                    />
-                  )}
-                </AnimatePresence>
-              </div>
-              <ul>
-                {SPECIALTIES.map((s, i) => (
-                  <SpecialtyOrbit
-                    key={s.title}
-                    item={s}
-                    index={i}
-                    total={SPECIALTIES.length}
-                    rotation={rotation}
-                    ouverte={ouverte === i}
-                    replie={ouverte !== null}
-                    basculer={() => setOuverte((o) => (o === i ? null : i))}
-                    survol={(actif) => {
-                      survolee.current = actif;
-                      setLiee(actif ? i : null);
-                    }}
-                  />
-                ))}
-              </ul>
-            </div>
-            <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
-              <span className="[@media(hover:none)]:hidden">Cliquez sur une icône pour sa définition</span>
-              <span className="hidden [@media(hover:none)]:inline">Touchez une icône pour sa définition</span>
-            </p>
-          </>
-        )}
-      </div>
-    </motion.div>
+    <div>
+      <Kicker index="02">Nos spécialités</Kicker>
+      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        {SPECIALTIES.map((s, i) => (
+          <SpecialtyCell key={s.title} item={s} index={i} reduce={reduce} />
+        ))}
+      </ul>
+      <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
+        <span className="[@media(hover:none)]:hidden">Survolez une spécialité pour sa définition</span>
+        <span className="hidden [@media(hover:none)]:inline">Touchez une spécialité pour sa définition</span>
+      </p>
+    </div>
   );
 }
+
 
 /** Section « Services » : ce qu'on fait (cartes), nos spécialités (panneau), puis le déroulé d'un projet. */
 export default function ServicesSection() {
