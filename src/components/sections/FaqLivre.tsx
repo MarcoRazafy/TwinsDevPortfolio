@@ -161,14 +161,16 @@ function Feuilleter({ sens, disabled, onClick }: { sens: "precedent" | "suivant"
       // aria-disabled plutôt que disabled : le bouton garde le focus clavier en bout de livre
       onClick={disabled ? undefined : onClick}
       aria-disabled={disabled}
+      // Juste la flèche à l'écran : le nom reste annoncé par les lecteurs d'écran et affiché au survol
       aria-label={suivant ? "Question suivante" : "Question précédente"}
-      className={`group inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-4 text-[13.5px] text-white/75 transition-colors duration-200 hover:border-accent/40 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:border-white/10 aria-disabled:hover:text-white/75 ${suivant ? "ml-auto" : ""}`}
+      title={suivant ? "Question suivante" : "Question précédente"}
+      className={`group grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/75 transition-colors duration-200 hover:border-accent/40 hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:border-white/10 aria-disabled:hover:text-white/75 ${suivant ? "ml-auto" : ""}`}
     >
-      {!suivant && <ArrowLeft size={16} aria-hidden className="transition-transform group-hover:-translate-x-0.5" />}
-      {/* Libellé court sur téléphone pour tenir sur une ligne */}
-      <span className="sm:hidden">{suivant ? "Suivante" : "Précédente"}</span>
-      <span className="hidden sm:inline">{suivant ? "Question suivante" : "Question précédente"}</span>
-      {suivant && <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5" />}
+      {suivant ? (
+        <ArrowRight size={18} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+      ) : (
+        <ArrowLeft size={18} aria-hidden className="transition-transform group-hover:-translate-x-0.5" />
+      )}
     </button>
   );
 }
