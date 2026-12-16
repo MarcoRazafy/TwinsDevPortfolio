@@ -15,7 +15,8 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { SITE } from "@/lib/site";
-import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme } from "@/lib/twinschat";
+import { TWINSCHAT_FICHIERS, TWINSCHAT_URL } from "@/lib/twinschat";
+import { usePlateforme } from "@/hooks/usePlateforme";
 import { INSET, RAISED, RAISED_SM, SURFACE } from "./neumorphism";
 import SectionHead from "./SectionHead";
 

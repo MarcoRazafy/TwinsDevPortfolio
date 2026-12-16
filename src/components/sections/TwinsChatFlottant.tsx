@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Download } from "lucide-react";
-import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme } from "@/lib/twinschat";
+import { TWINSCHAT_FICHIERS, TWINSCHAT_URL } from "@/lib/twinschat";
+import { usePlateforme } from "@/hooks/usePlateforme";
 import { RAISED, SURFACE } from "./neumorphism";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;

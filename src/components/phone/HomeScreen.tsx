@@ -7,7 +7,8 @@ import { Download, Power } from "lucide-react";
 import { useClock } from "@/hooks/useClock";
 import { GREETING } from "@/lib/assistant-prompt";
 import { TECH, techColor, type TechKey } from "@/lib/tech";
-import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, usePlateforme, type Plateforme } from "@/lib/twinschat";
+import { TWINSCHAT_FICHIERS, TWINSCHAT_URL, type Plateforme } from "@/lib/twinschat";
+import { usePlateforme } from "@/hooks/usePlateforme";
 import StatusBar from "./StatusBar";
 
 /** Applications de l'écran d'accueil : une icône de langage par section du site (même style que les pastilles de l'accueil). */
