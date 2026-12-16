@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUp, ArrowUpRight, Mail, Phone } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import { SECTIONS, SITE } from "@/lib/site";
 import { TWINSCHAT_URL } from "@/lib/twinschat";
 import Year from "./Year";
@@ -26,33 +26,38 @@ export default function SiteFooter() {
               </a>
             ))}
           </nav>
-          {/* E-mail puis téléphones : un appui ouvre la messagerie ou lance l'appel */}
-          <div className="flex flex-col items-start gap-1 sm:items-end">
+          {/* Coordonnées : « Tél : » en gras, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
+          <div className="flex flex-col items-start sm:justify-self-end">
+            {SITE.phones.length > 0 && (
+              <p className="flex flex-wrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-bold text-white">
+                <span>Tél :</span>
+                {SITE.phones.map((p, i) => (
+                  <span key={p.tel} className="inline-flex items-center gap-x-2">
+                    {i > 0 && (
+                      <span aria-hidden className="font-normal text-white/30">
+                        /
+                      </span>
+                    )}
+                    <a
+                      href={`tel:${p.tel}`}
+                      aria-label={`Appeler le ${p.display}`}
+                      className="inline-flex min-h-11 items-center rounded-md tabular-nums transition-colors duration-200 hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {p.display}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            )}
             {SITE.email && (
               <a
                 href={`mailto:${SITE.email}`}
                 aria-label={`Écrire à ${SITE.email}`}
-                className="group inline-flex min-h-11 items-center gap-2 rounded-md text-[15px] font-medium text-white/75 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group inline-flex min-h-11 items-center gap-3 rounded-md text-[15px] text-white/70 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Mail size={16} strokeWidth={2.2} aria-hidden className="text-accent-strong/80 transition-colors group-hover:text-accent-strong" />
+                <Mail size={19} strokeWidth={1.8} aria-hidden className="text-white/70 transition-colors group-hover:text-accent-strong" />
                 {SITE.email}
               </a>
-            )}
-            {SITE.phones.length > 0 && (
-              <ul aria-label="Nos numéros de téléphone" className="flex flex-wrap gap-x-6 sm:justify-end">
-                {SITE.phones.map((p) => (
-                  <li key={p.tel}>
-                    <a
-                      href={`tel:${p.tel}`}
-                      aria-label={`Appeler le ${p.display}`}
-                      className="group inline-flex min-h-11 items-center gap-2 rounded-md text-[15px] font-medium tabular-nums tracking-wide text-white/75 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Phone size={16} strokeWidth={2.2} aria-hidden className="text-accent-strong/80 transition-colors group-hover:text-accent-strong" />
-                      {p.display}
-                    </a>
-                  </li>
-                ))}
-              </ul>
             )}
           </div>
         </div>
