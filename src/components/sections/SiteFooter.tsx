@@ -38,10 +38,10 @@ export default function SiteFooter() {
               </a>
             ))}
           </nav>
-          {/* Coordonnées : icône téléphone et numéros en gras, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
+          {/* Coordonnées : icône téléphone et numéros, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
           <div className="flex flex-col items-start sm:justify-self-end">
             {SITE.phones.length > 0 && (
-              <p className="flex flex-wrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-bold text-muted">
+              <p className="flex flex-wrap items-center gap-x-2 text-[15px] text-muted">
                 <Phone size={19} strokeWidth={1.8} aria-hidden className="mr-1 shrink-0" />
                 {SITE.phones.map((p, i) => (
                   <span key={p.tel} className="inline-flex items-center gap-x-2">
