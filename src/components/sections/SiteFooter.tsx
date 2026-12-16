@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { SECTIONS, SITE } from "@/lib/site";
 import { TWINSCHAT_URL } from "@/lib/twinschat";
 import Year from "./Year";
@@ -31,7 +31,7 @@ export default function SiteFooter() {
                   title="LinkedIn"
                   className="flex min-h-11 items-center rounded-lg px-1 opacity-85 transition-[opacity,transform] duration-200 hover:-translate-y-0.5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Image src="/brand/linkedin-logo-vert.webp" alt="" width={466} height={118} className="h-6 w-auto" />
+                  <Image src="/brand/linkedin-vert.webp" alt="" width={458} height={104} className="h-6 w-auto" />
                 </a>
               )}
               <a
@@ -62,9 +62,19 @@ export default function SiteFooter() {
                 </a>
               ))}
             </nav>
-            {/* Téléphones : un appui lance l'appel (lien tel: au format international) */}
-            {SITE.phones.length > 0 && (
-              <div className="sm:text-right">
+            {/* E-mail puis téléphones : un appui ouvre la messagerie ou lance l'appel */}
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              {SITE.email && (
+                <a
+                  href={`mailto:${SITE.email}`}
+                  aria-label={`Écrire à ${SITE.email}`}
+                  className="group inline-flex min-h-11 items-center gap-2 rounded-md text-[15px] font-medium text-white/75 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Mail size={16} strokeWidth={2.2} aria-hidden className="text-accent-strong/80 transition-colors group-hover:text-accent-strong" />
+                  {SITE.email}
+                </a>
+              )}
+              {SITE.phones.length > 0 && (
                 <ul aria-label="Nos numéros de téléphone" className="flex flex-wrap gap-x-6 sm:justify-end">
                   {SITE.phones.map((p) => (
                     <li key={p.tel}>
@@ -79,8 +89,8 @@ export default function SiteFooter() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-[13px] text-muted">

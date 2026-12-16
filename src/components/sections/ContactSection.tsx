@@ -10,7 +10,6 @@ import {
   CircleAlert,
   Download,
   LoaderCircle,
-  Mail,
   PenLine,
   SendHorizontal,
 } from "lucide-react";
@@ -157,7 +156,7 @@ export default function ContactSection() {
           }}
           noValidate
           aria-label="Formulaire de contact"
-          className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-7"
+          className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-7"
         >
           {/* ── Tableau de widgets (gauche) ── */}
           <motion.div {...reveal(0.05)} className={`order-1 flex flex-col gap-4 rounded-[36px] p-4 ${SURFACE} ${RAISED} lg:row-start-1`}>
@@ -213,30 +212,10 @@ export default function ContactSection() {
             </div>
           </motion.div>
 
-          {/* ── E-mail de TwinsDev (sous le tableau sur ordinateur, en dernier sur mobile) ── */}
-          {SITE.email && (
-            <motion.div {...reveal(0.15)} className={`order-3 rounded-[30px] p-3 ${SURFACE} ${RAISED} lg:order-none lg:col-start-1 lg:row-start-2`}>
-              <a
-                href={`mailto:${SITE.email}`}
-                className={`group flex h-14 items-center gap-3 rounded-full pl-1.5 pr-5 transition-[box-shadow] duration-200 ${INSET} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-              >
-                <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${SURFACE} ${RAISED_SM} text-accent-strong`}>
-                  <Mail size={18} />
-                </span>
-                <span className="min-w-0 leading-tight">
-                  <span className="block text-[11.5px] text-white/50">E-mail de TwinsDev</span>
-                  <span className="block truncate text-[15px] font-semibold text-white transition-colors group-hover:text-accent-strong">
-                    {SITE.email}
-                  </span>
-                </span>
-              </a>
-            </motion.div>
-          )}
-
           {/* ── Champs du message (droite) ── */}
           <motion.div
             {...reveal(0.1)}
-            className={`order-2 flex flex-col gap-5 rounded-[36px] p-5 sm:p-7 ${SURFACE} ${RAISED} lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1`}
+            className={`order-2 flex flex-col gap-5 rounded-[36px] p-5 sm:p-7 ${SURFACE} ${RAISED} lg:order-none lg:col-start-2 lg:row-start-1`}
           >
             <div className="flex items-center justify-between gap-3">
               <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-semibold">Nouveau message</p>
