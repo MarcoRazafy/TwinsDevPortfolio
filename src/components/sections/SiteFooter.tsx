@@ -31,7 +31,7 @@ export default function SiteFooter() {
                   title="LinkedIn"
                   className="flex min-h-11 items-center rounded-lg px-1 opacity-85 transition-[opacity,transform] duration-200 hover:-translate-y-0.5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Image src="/brand/linkedin-logo.webp" alt="" width={466} height={118} className="h-6 w-auto" />
+                  <Image src="/brand/linkedin-logo-vert.webp" alt="" width={466} height={118} className="h-6 w-auto" />
                 </a>
               )}
               <a
@@ -65,10 +65,7 @@ export default function SiteFooter() {
             {/* Téléphones : un appui lance l'appel (lien tel: au format international) */}
             {SITE.phones.length > 0 && (
               <div className="sm:text-right">
-                <p id="footer-telephone" className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-white/40">
-                  Appelez-nous
-                </p>
-                <ul aria-labelledby="footer-telephone" className="flex flex-wrap gap-x-6 sm:justify-end">
+                <ul aria-label="Nos numéros de téléphone" className="flex flex-wrap gap-x-6 sm:justify-end">
                   {SITE.phones.map((p) => (
                     <li key={p.tel}>
                       <a
