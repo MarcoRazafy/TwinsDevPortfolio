@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail, Phone } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { TWINSCHAT_URL } from "@/lib/twinschat";
 import Year from "./Year";
@@ -38,11 +38,11 @@ export default function SiteFooter() {
               </a>
             ))}
           </nav>
-          {/* Coordonnées : « Tél : » en gras, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
+          {/* Coordonnées : icône téléphone et numéros en gras, puis l'e-mail avec son icône (bloc aligné à gauche, posé à droite sur grand écran) */}
           <div className="flex flex-col items-start sm:justify-self-end">
             {SITE.phones.length > 0 && (
               <p className="flex flex-wrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-bold text-muted">
-                <span>Tél :</span>
+                <Phone size={19} strokeWidth={1.8} aria-hidden className="mr-1 shrink-0" />
                 {SITE.phones.map((p, i) => (
                   <span key={p.tel} className="inline-flex items-center gap-x-2">
                     {i > 0 && (
