@@ -351,7 +351,7 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
   if (!(await getAdmin())) return SESSION_EXPIRED;
 
   const slug = text(fd, "slug", 40);
-  const name = text(fd, "name", 40);
+  const name = text(fd, "name", 60);
   const role = text(fd, "role", 120);
   const tagline = text(fd, "tagline", 200);
   const bio = text(fd, "bio", 2400)
@@ -367,7 +367,7 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
   const email = text(fd, "email", 200);
   const accent = text(fd, "accent", 7);
 
-  if (!name) return fail("Le prénom est obligatoire.");
+  if (!name) return fail("Le nom est obligatoire.");
   if (!skills) return fail("Compétences illisibles : rechargez la page.");
   if ((linkedin && !/^https:\/\//.test(linkedin)) || (github && !/^https:\/\//.test(github))) {
     return fail("Les liens LinkedIn et GitHub doivent commencer par https://");
@@ -399,7 +399,6 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
     content.team[index] = {
       ...previous,
       name,
-      fullName: text(fd, "fullName", 120) || undefined,
       studies: text(fd, "studies", 120) || undefined,
       role,
       tagline,

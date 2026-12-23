@@ -136,7 +136,7 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
       <div className="px-6 pt-5 sm:px-8">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white">
+            <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white [overflow-wrap:anywhere]">
               {twin.name}
             </h3>
             {twin.role && (

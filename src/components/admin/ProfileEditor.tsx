@@ -19,14 +19,9 @@ export default function ProfileEditor({ twin }: { twin: Twin }) {
       <input type="hidden" name="skills" value={JSON.stringify(groups.map(({ label, items }) => ({ label, items })))} />
 
       <Fieldset legend="Identité">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Prénom *" htmlFor="t-name">
-            <input id="t-name" name="name" required maxLength={40} defaultValue={twin.name} className={inputClass} />
-          </Field>
-          <Field label="Nom complet" htmlFor="t-full">
-            <input id="t-full" name="fullName" maxLength={120} defaultValue={twin.fullName} className={inputClass} />
-          </Field>
-        </div>
+        <Field label="Nom *" htmlFor="t-name" hint="Affiché en grand sur la carte.">
+          <input id="t-name" name="name" required maxLength={60} defaultValue={twin.name} className={inputClass} />
+        </Field>
         <Field label="Formation" htmlFor="t-studies">
           <input id="t-studies" name="studies" maxLength={120} defaultValue={twin.studies} className={inputClass} />
         </Field>
