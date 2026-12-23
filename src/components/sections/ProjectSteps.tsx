@@ -1,241 +1,133 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, useInView, type Variants } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import { ArrowRight } from "lucide-react";
 import { STEPS } from "@/lib/services";
 
-const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
-const EXPO_IN = [0.7, 0, 0.84, 0] as const;
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/* Temps du film (ms) : avant un titre, avant sa description, pause sur l'ensemble, effacement */
-const AVANT_TITRE = 850;
-const AVANT_TEXTE = 550;
-const PAUSE_FINALE = 10000;
-const EFFACEMENT = 1100;
-
-/* Apparition « cinéma » : montée, flou qui se dissipe ; disparition en cascade, plus rapide */
-const titreAnim: Variants = {
-  cache: (i: number) => ({
-    opacity: 0,
-    y: -10,
-    filter: "blur(6px)",
-    transition: { duration: 0.55, ease: EXPO_IN, delay: i * 0.06 },
-  }),
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EXPO_OUT } },
-};
-const texteAnim: Variants = {
-  cache: (i: number) => ({
-    opacity: 0,
-    y: -6,
-    filter: "blur(4px)",
-    transition: { duration: 0.5, ease: EXPO_IN, delay: i * 0.06 },
-  }),
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease: EXPO_OUT } },
-};
-/* Grand numéro : le contour apparaît, puis le vert monte de bas en haut (masque qui se lève) */
-const contourAnim: Variants = {
-  cache: (i: number) => ({ opacity: 0, y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EXPO_OUT } },
-};
-const remplissageAnim: Variants = {
-  cache: (i: number) => ({ clipPath: "inset(100% 0% 0% 0%)", y: 10, transition: { duration: 0.45, ease: EXPO_IN, delay: i * 0.06 } }),
-  visible: { clipPath: "inset(0% 0% 0% 0%)", y: 0, transition: { duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.15 } },
-};
-
-/* Grand écran (flèche horizontale) ou non (flèche verticale) : seul le reflet de la flèche affichée est animé */
-const GRAND_ECRAN = "(min-width: 1024px)";
-const suivreGrandEcran = (alerter: () => void) => {
-  const mq = window.matchMedia(GRAND_ECRAN);
-  mq.addEventListener("change", alerter);
-  return () => mq.removeEventListener("change", alerter);
-};
-const useGrandEcran = () =>
-  useSyncExternalStore(suivreGrandEcran, () => window.matchMedia(GRAND_ECRAN).matches, () => false);
-
-/* Position de départ des éléments : un peu plus bas, flous */
-const DEPART = { opacity: 0, y: 16, filter: "blur(8px)" };
+/* Une photo par étape, dans l'ordre de STEPS (Échange, Analyse et plan, Exécution, Reporting, Livraison) */
+const PHOTOS = ["echange", "analyse", "execution", "reporting", "livraison"];
+/* Légende de la carte photo, pour chaque étape */
+const LEGENDES = [
+  "On écoute votre projet",
+  "Plan, délais et devis",
+  "On construit, étape par étape",
+  "Vous suivez l'avancement",
+  "Mise en ligne et accès",
+];
+/** Passage automatique à l'étape suivante, tant que le visiteur n'a rien choisi lui-même. */
+const DUREE = 5000;
 
 /**
- * La flèche translucide qui traverse tout le déroulé, aux couleurs TwinsDev. Elle se remplit de lumière au
- * fil des étapes (progression de 0 à 1) et un reflet la parcourt en continu.
- * Horizontale sur grand écran, verticale (vers le bas) quand les étapes s'empilent.
- */
-function Fleche({ progression, vertical, anime }: { progression: number; vertical: boolean; anime: boolean }) {
-  const id = vertical ? "fleche-v" : "fleche-h";
-  // Corps de la flèche puis sa pointe, dans un repère de 1000 × 300 (ou 300 × 1000 à la verticale)
-  const forme = vertical
-    ? "M20 0H280V950H300L150 1000L0 950H20Z"
-    : "M0 36H830V0L1000 150L830 300V264H0Z";
-  const [L, H] = vertical ? [300, 1000] : [1000, 300];
-
-  return (
-    <svg
-      aria-hidden
-      viewBox={`0 0 ${L} ${H}`}
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    >
-      <defs>
-        <linearGradient id={`${id}-fond`} x1="0" y1="0" x2={vertical ? "0" : "1"} y2={vertical ? "1" : "0"}>
-          <stop offset="0" stopColor="#22c55e" stopOpacity="0.05" />
-          <stop offset="0.6" stopColor="#22c55e" stopOpacity="0.1" />
-          <stop offset="1" stopColor="#2dd4bf" stopOpacity="0.16" />
-        </linearGradient>
-        <linearGradient id={`${id}-plein`} x1="0" y1="0" x2={vertical ? "0" : "1"} y2={vertical ? "1" : "0"}>
-          <stop offset="0" stopColor="#22c55e" stopOpacity="0.04" />
-          <stop offset="0.82" stopColor="#4ade80" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#4ade80" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={`${id}-reflet`} x1="0" y1="0" x2={vertical ? "0" : "1"} y2={vertical ? "1" : "0"}>
-          <stop offset="0" stopColor="#bbf7d0" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#bbf7d0" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#bbf7d0" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id={`${id}-forme`}>
-          <path d={forme} />
-        </clipPath>
-        <filter id={`${id}-lueur`} x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="10" />
-        </filter>
-      </defs>
-
-      {/* Lueur verte derrière la flèche */}
-      <path d={forme} fill="#22c55e" opacity="0.07" filter={`url(#${id}-lueur)`} />
-
-      <g clipPath={`url(#${id}-forme)`}>
-        <rect width={L} height={H} fill={`url(#${id}-fond)`} />
-        {/* Remplissage qui suit les étapes */}
-        <motion.rect
-          x="0"
-          y="0"
-          fill={`url(#${id}-plein)`}
-          initial={false}
-          animate={vertical ? { width: L, height: H * progression } : { width: L * progression, height: H }}
-          transition={{ duration: progression === 0 ? 0.9 : 1.1, ease: EXPO_OUT }}
-        />
-        {/* Reflet qui parcourt la flèche */}
-        {anime && (
-          <motion.rect
-            fill={`url(#${id}-reflet)`}
-            {...(vertical
-              ? { x: 0, width: L, height: 260, initial: { y: -260 }, animate: { y: H } }
-              : { y: 0, height: H, width: 260, initial: { x: -260 }, animate: { x: L } })}
-            transition={{ duration: 4.5, ease: [0.45, 0, 0.55, 1], repeat: Infinity, repeatDelay: 1.2 }}
-          />
-        )}
-      </g>
-
-      {/* Contour fin */}
-      <path d={forme} fill="none" stroke="#4ade80" strokeOpacity="0.28" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/**
- * Déroulé d'un projet joué comme un film, en boucle : au départ rien ne s'affiche ; puis « Échange » apparaît,
- * sa description, « Analyse et plan », sa description… jusqu'à « Livraison ». Après une pause, tout s'efface
- * en cascade et le film recommence. Il ne tourne que lorsque la partie est à l'écran.
- * Si le visiteur réduit les animations, tout est affiché d'emblée, sans boucle.
+ * Déroulé d'un projet : frise verticale numérotée à gauche, photo de l'étape choisie à droite.
+ * Survoler, toucher ou sélectionner une étape l'affiche ; sinon les étapes défilent seules
+ * (seulement quand la frise est à l'écran, et jamais si le visiteur réduit les animations).
  */
 export default function ProjectSteps({ reduce }: { reduce: boolean }) {
+  const [actif, setActif] = useState(0);
+  const [libre, setLibre] = useState(true); // défilement automatique tant que le visiteur n'a pas choisi
   const zone = useRef<HTMLDivElement>(null);
-  const aLEcran = useInView(zone, { amount: 0.3 });
-  const total = STEPS.length * 2; // un titre et une description par étape
-  // Nombre d'éléments affichés (0 à total) et phase d'effacement
-  const [affiches, setAffiches] = useState(0);
-  const [efface, setEfface] = useState(false);
-  const grand = useGrandEcran();
-  // Le reflet ne tourne que si la partie est à l'écran
-  const reflet = !reduce && aLEcran;
+  const visible = useInView(zone, { amount: 0.4 });
 
   useEffect(() => {
-    if (reduce) return;
-    let minuteur: ReturnType<typeof setTimeout>;
-    if (!aLEcran) {
-      // Hors de l'écran : on rembobine, pour repartir du début au retour
-      minuteur = setTimeout(() => {
-        setAffiches(0);
-        setEfface(false);
-      }, 0);
-    } else if (efface) {
-      minuteur = setTimeout(() => {
-        setEfface(false);
-        setAffiches(0);
-      }, EFFACEMENT);
-    } else if (affiches < total) {
-      minuteur = setTimeout(() => setAffiches((n) => n + 1), affiches % 2 === 0 ? AVANT_TITRE : AVANT_TEXTE);
-    } else {
-      minuteur = setTimeout(() => setEfface(true), PAUSE_FINALE);
-    }
-    return () => clearTimeout(minuteur);
-  }, [affiches, efface, aLEcran, reduce, total]);
+    if (!libre || reduce || !visible) return;
+    const t = setTimeout(() => setActif((i) => (i + 1) % STEPS.length), DUREE);
+    return () => clearTimeout(t);
+  }, [actif, libre, reduce, visible]);
 
-  const vu = (rang: number) => reduce || (!efface && affiches > rang);
-  const progression = reduce ? 1 : efface ? 0 : affiches / total;
+  const choisir = (i: number) => {
+    setLibre(false);
+    setActif(i);
+  };
 
   return (
-    <div ref={zone} className="relative isolate">
-      {/* La flèche couvre tout le déroulé */}
-      <div className="absolute -inset-x-2 -inset-y-6 -z-10 hidden lg:block">
-        <Fleche progression={progression} vertical={false} anime={reflet && grand} />
-      </div>
-      <div className="absolute -inset-x-4 -inset-y-4 -z-10 lg:hidden">
-        <Fleche progression={progression} vertical anime={reflet && !grand} />
-      </div>
-
-      <ol className="grid gap-8 px-5 pb-28 pt-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6 lg:py-14 lg:pl-8 lg:pr-24">
+    <div ref={zone} className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+      {/* ── Frise : numéros reliés par une ligne verticale ── */}
+      <ol className="relative flex flex-col gap-2">
+        {/* Ligne de la frise, derrière les numéros */}
+        <span aria-hidden className="absolute bottom-6 left-[21px] top-6 w-[2px] rounded-full bg-gradient-to-b from-accent via-teal-400/70 to-accent/30" />
         {STEPS.map((step, i) => {
-          const titreVu = vu(i * 2);
-          const texteVu = vu(i * 2 + 1);
+          const on = actif === i;
           return (
-            <li key={step.title} className="relative flex flex-col gap-3">
-              {/* En-tête : grand numéro qui se remplit de vert comme un liquide */}
-              <div aria-hidden className="h-[64px]">
-                <span className="relative inline-block">
-                <motion.span
-                  className="block font-[family-name:var(--font-display)] text-[64px] font-bold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_rgba(74,222,128,0.45)]"
-                  custom={i}
-                  initial={reduce ? false : "cache"}
-                  animate={titreVu ? "visible" : "cache"}
-                  variants={contourAnim}
+            <li key={step.title} className="relative">
+              <button
+                type="button"
+                onClick={() => choisir(i)}
+                onMouseEnter={() => choisir(i)}
+                aria-pressed={on}
+                aria-controls="etape-photo"
+                className={`group flex w-full items-start gap-5 rounded-2xl p-2 pr-4 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  on ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
+                }`}
+              >
+                <span
+                  aria-hidden
+                  className={`relative z-10 grid h-[30px] w-[30px] shrink-0 translate-x-[6px] place-items-center rounded-full font-[family-name:var(--font-display)] text-[13px] font-bold transition-[background-color,color,box-shadow] duration-300 ${
+                    on
+                      ? "bg-gradient-to-br from-accent to-teal-400 text-[#03140c] shadow-[0_0_18px_rgba(34,197,94,0.6)]"
+                      : "bg-[#0d1a14] text-accent-strong ring-1 ring-accent/40"
+                  }`}
                 >
-                  {pad(i + 1)}
-                </motion.span>
-                <motion.span
-                  className="absolute left-0 top-0 bg-gradient-to-b from-[#bbf7d0] via-[#4ade80] to-[#0f766e] bg-clip-text font-[family-name:var(--font-display)] text-[64px] font-bold leading-none tracking-[-0.05em] text-transparent"
-                  custom={i}
-                  initial={reduce ? false : "cache"}
-                  animate={titreVu ? "visible" : "cache"}
-                  variants={remplissageAnim}
-                >
-                  {pad(i + 1)}
-                </motion.span>
+                  {i + 1}
                 </span>
-              </div>
-
-              <motion.h3
-                className="font-[family-name:var(--font-display)] text-[1.08rem] font-semibold"
-                custom={i}
-                initial={reduce ? false : DEPART}
-                animate={titreVu ? "visible" : "cache"}
-                variants={titreAnim}
-              >
-                {step.title}
-              </motion.h3>
-              <motion.p
-                className="text-[14.5px] leading-relaxed text-muted"
-                custom={i}
-                initial={reduce ? false : DEPART}
-                animate={texteVu ? "visible" : "cache"}
-                variants={texteAnim}
-              >
-                {step.text}
-              </motion.p>
+                <span className="min-w-0 pt-0.5">
+                  <span className={`block font-[family-name:var(--font-display)] text-[1rem] font-semibold uppercase tracking-[0.04em] transition-colors ${on ? "text-white" : "text-white/80"}`}>
+                    {step.title}
+                  </span>
+                  <span className={`mt-1 block text-[14.5px] leading-relaxed transition-colors ${on ? "text-white/75" : "text-muted"}`}>
+                    {step.text}
+                  </span>
+                </span>
+              </button>
             </li>
           );
         })}
       </ol>
+
+      {/* ── Carte photo de l'étape choisie ── */}
+      <div id="etape-photo" aria-live="polite" className="rounded-[28px] border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+        <div className="relative aspect-[3/2] overflow-hidden rounded-[20px] bg-[#0a0d12]">
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div
+              key={actif}
+              className="absolute inset-0"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0.2 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Image
+                src={`/etapes/${PHOTOS[actif]}.webp`}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 600px, 100vw"
+                className="object-cover"
+              />
+            </motion.div>
+          </AnimatePresence>
+          {/* Voile vert en bas de photo, aux couleurs de TwinsDev */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03140c]/70 via-transparent to-transparent" />
+          <span className="absolute bottom-3 left-4 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80">
+            Étape {i2(actif)} / {i2(STEPS.length - 1)}
+          </span>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-[family-name:var(--font-display)] text-[1.5rem] font-semibold leading-tight tracking-[-0.015em] sm:text-[1.75rem]">
+            {LEGENDES[actif]}
+          </p>
+          <a
+            href="#contact"
+            className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent to-teal-400 px-5 font-[family-name:var(--font-display)] text-[15px] font-bold text-[#03140c] shadow-[0_12px_28px_-12px_rgba(34,197,94,0.9)] transition-[filter] duration-200 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Nous contacter
+            <ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
+
+const i2 = (i: number) => String(i + 1).padStart(2, "0");
