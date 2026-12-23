@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { Fragment, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "motion/react";
 import Image from "next/image";
 import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/services";
 import ProjectSteps from "./ProjectSteps";
@@ -126,7 +126,7 @@ function SpecialtyCell({ item, index, reduce }: { item: Specialty; index: number
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={VIEWPORT}
-      className="bg-[#0a0d12] sm:last:odd:col-span-2 lg:last:odd:col-span-1"
+      className="bg-[#0a0d12]"
     >
       <button
         type="button"
@@ -134,7 +134,7 @@ function SpecialtyCell({ item, index, reduce }: { item: Specialty; index: number
         aria-controls={id}
         data-ouvert={ouverte}
         onClick={() => setOuverte((o) => !o)}
-        className="group relative flex h-full min-h-[220px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden px-6 py-8 text-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-h-[250px]"
+        className="group relative flex h-full min-h-[170px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden px-6 py-8 text-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-[250px]"
       >
         {/* Lueur verte qui s'allume au survol */}
         <span
@@ -169,16 +169,77 @@ function SpecialtyCell({ item, index, reduce }: { item: Specialty; index: number
   );
 }
 
-/** « Nos spécialités » : une grille de cases séparées par des traits fins, sans panneau de fond. */
+/** Grand écran assez haut : les groupes de spécialités s'empilent au défilement. */
+const ECRAN_PILE = "(min-width: 1024px) and (min-height: 640px)";
+const suivrePile = (cb: () => void) => {
+  const m = window.matchMedia(ECRAN_PILE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+/** Les spécialités par groupes de trois : une carte par groupe. */
+const GROUPES = Array.from({ length: Math.ceil(SPECIALTIES.length / 3) }, (_, g) => SPECIALTIES.slice(g * 3, g * 3 + 3));
+
+/**
+ * Une carte de trois spécialités. En pile (grand écran), elle reste collée en haut, un peu plus bas que la
+ * précédente ; quand les suivantes passent par-dessus, elle rétrécit et s'assombrit légèrement.
+ */
+function GroupeCarte({
+  groupe,
+  g,
+  progres,
+  pile,
+  reduce,
+}: {
+  groupe: Specialty[];
+  g: number;
+  progres: MotionValue<number>;
+  pile: boolean;
+  reduce: boolean;
+}) {
+  const reste = GROUPES.length - 1 - g;
+  const echelle = useTransform(progres, [g / GROUPES.length, 1], [1, 1 - reste * 0.05]);
+  const ombre = useTransform(progres, [g / GROUPES.length, 1], [0, reste * 0.25]);
+  const anime = pile && !reduce && reste > 0;
+
+  return (
+    <div className={pile ? "sticky" : ""} style={pile ? { top: 96 + g * 18 } : undefined}>
+      <motion.div
+        style={anime ? { scale: echelle, transformOrigin: "50% 0%" } : undefined}
+        className="relative overflow-hidden rounded-[20px] border border-white/10 bg-white/10 shadow-[0_-18px_40px_-20px_rgba(0,0,0,0.9)]"
+      >
+        <ul className="grid grid-cols-1 gap-px md:grid-cols-3">
+          {groupe.map((s, i) => (
+            <SpecialtyCell key={s.title} item={s} index={g * 3 + i} reduce={reduce} />
+          ))}
+        </ul>
+        {anime && (
+          <motion.span aria-hidden style={{ opacity: ombre }} className="pointer-events-none absolute inset-0 bg-black" />
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * « Nos spécialités » : trois cartes de trois spécialités. Sur grand écran, elles s'empilent au défilement,
+ * chacune glissant par-dessus la précédente ; ailleurs, elles se suivent simplement.
+ */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
+  const pile = useSyncExternalStore(suivrePile, () => window.matchMedia(ECRAN_PILE).matches, () => false);
+  const zone = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: zone, offset: ["start start", "end end"] });
+
   return (
     <div>
       <Kicker index="02">Nos spécialités</Kicker>
-      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-        {SPECIALTIES.map((s, i) => (
-          <SpecialtyCell key={s.title} item={s} index={i} reduce={reduce} />
+      <div ref={zone} className="flex flex-col gap-4 lg:gap-0">
+        {GROUPES.map((groupe, g) => (
+          <Fragment key={g}>
+            {g > 0 && pile && <div aria-hidden className="h-[28vh]" />}
+            <GroupeCarte groupe={groupe} g={g} progres={scrollYProgress} pile={pile} reduce={reduce} />
+          </Fragment>
         ))}
-      </ul>
+      </div>
       <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
         <span className="[@media(hover:none)]:hidden">Survolez une spécialité pour sa définition</span>
         <span className="hidden [@media(hover:none)]:inline">Touchez une spécialité pour sa définition</span>
