@@ -5,7 +5,7 @@ import SlideToPowerOn from "./SlideToPowerOn";
 
 type Props = { onUnlock: () => void };
 
-/** Écran éteint : fond noir, seul le bouton à glisser vers le haut est visible. */
+/** Écran éteint : fond noir, seul le bouton d’allumage est visible. */
 export default function LockScreen({ onUnlock }: Props) {
   return (
     <motion.div

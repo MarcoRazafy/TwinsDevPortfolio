@@ -75,15 +75,6 @@ body {
   }
 }
 
-/* Chevrons au-dessus du bouton d'allumage : vague qui monte, du bas vers le haut */
-@keyframes chevron-rise {
-  0%, 100% { opacity: 0.16; transform: translateY(4px); }
-  45% { opacity: 0.95; transform: translateY(0); }
-}
-.chevron-rise > * { animation: chevron-rise 1.8s ease-in-out infinite; }
-.chevron-rise > :nth-child(1) { animation-delay: 0.36s; }
-.chevron-rise > :nth-child(2) { animation-delay: 0.18s; }
-
 /* Halo qui pulse autour du bouton d'allumage tant qu'on n'y a pas touché */
 @keyframes knob-halo {
   0% { transform: scale(1); opacity: 0.55; }
@@ -92,7 +83,6 @@ body {
 .knob-halo { animation: knob-halo 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron-rise > * { animation: none; opacity: 0.55; }
   .knob-halo { animation: none; opacity: 0; }
 }
 
