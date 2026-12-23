@@ -240,10 +240,6 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
           </Fragment>
         ))}
       </div>
-      <p className="mt-4 text-center font-mono text-[11.5px] uppercase tracking-[0.16em] text-white/35">
-        <span className="[@media(hover:none)]:hidden">Survolez une spécialité pour sa définition</span>
-        <span className="hidden [@media(hover:none)]:inline">Touchez une spécialité pour sa définition</span>
-      </p>
     </div>
   );
 }
