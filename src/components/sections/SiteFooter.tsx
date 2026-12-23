@@ -100,9 +100,9 @@ export default function SiteFooter() {
             © <Year /> {SITE.name}
           </span>
         </div>
-        {/* Grand « TWINSDEV » en contour, derrière la dernière ligne ; le texte s'étire pile sur toute la largeur.
+        {/* Grand « TWINSDEV » en contour, discret, qui s’allume au survol ; le texte s'étire pile sur toute la largeur.
             Police système non variable : la police du site, variable, dessine des traits parasites en contour. */}
-        <svg aria-hidden viewBox="0 0 1000 150" className="pointer-events-none -mt-12 w-full select-none sm:-mt-16">
+        <svg aria-hidden viewBox="0 0 1000 150" className="-mt-5 w-full select-none opacity-45 transition-[opacity,filter] duration-500 hover:opacity-100 hover:drop-shadow-[0_0_14px_rgba(34,197,94,0.45)] motion-reduce:transition-none sm:-mt-7">
           <defs>
             <linearGradient id="pied-contour" x1="0" x2="1">
               <stop offset="0" stopColor="#22c55e" stopOpacity="0.55" />
