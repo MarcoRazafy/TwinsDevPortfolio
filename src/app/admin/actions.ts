@@ -368,10 +368,6 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
   const accent = text(fd, "accent", 7);
 
   if (!name) return fail("Le prénom est obligatoire.");
-  if (!role) return fail("Le rôle est obligatoire.");
-  if (!tagline) return fail("La phrase d'accroche est obligatoire.");
-  if (!bio.length) return fail("Le parcours est obligatoire.");
-  if (!does.length) return fail("Indiquez au moins une chose qu'il fait sur un projet.");
   if (!skills) return fail("Compétences illisibles : rechargez la page.");
   if ((linkedin && !/^https:\/\//.test(linkedin)) || (github && !/^https:\/\//.test(github))) {
     return fail("Les liens LinkedIn et GitHub doivent commencer par https://");

@@ -43,8 +43,12 @@ type Props = {
  * sur un fond flouté ; un second appui revient à la photo.
  */
 export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Props) {
-  const toutes: TechKey[] = [...new Set(twin.skills ? twin.skills.flatMap((g) => g.items) : twin.stack)];
+  const groupes = twin.skills?.flatMap((g) => g.items) ?? [];
+  const toutes: TechKey[] = [...new Set(groupes.length ? groupes : twin.stack)];
   const idDetails = `presentation-${twin.slug}`;
+  // Tous les textes sont facultatifs dans l'admin : sans aucun, la photo ne s'ouvre pas
+  const resume = twin.bio[0];
+  const aDetails = Boolean(twin.tagline || resume || twin.does.length);
   return (
     <div
       className="group/carte relative flex h-full flex-col overflow-hidden rounded-[30px] border bg-[#0a0f16] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] transition-colors duration-500"
@@ -75,17 +79,25 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
           style={{ transformOrigin: "50% 100%" }}
         />
 
+        {aDetails && (
         <div
           id={idDetails}
           inert={!ouvert}
           className={`absolute inset-0 z-[2] flex flex-col justify-end gap-3 bg-[#05080d]/60 p-5 pt-14 backdrop-blur-md sm:gap-4 transition-opacity duration-300 motion-reduce:transition-none sm:p-8 ${ouvert ? "opacity-100" : "pointer-events-none opacity-0"}`}
         >
+          {(twin.tagline || resume) && (
           <div className="border-l-[3px] pl-4" style={{ borderColor: twin.accent }}>
+            {twin.tagline && (
             <p className="font-[family-name:var(--font-display)] text-[clamp(1.05rem,2.2vw,1.45rem)] font-semibold leading-snug text-white">
               {twin.tagline}
             </p>
-            <p className="mt-2 line-clamp-4 text-[13.5px] leading-relaxed sm:line-clamp-6 sm:text-[14.5px] text-white/80">{twin.bio[0]}</p>
+            )}
+            {resume && (
+            <p className={`line-clamp-4 ${twin.tagline ? "mt-2 " : ""} text-[13.5px] leading-relaxed sm:line-clamp-6 sm:text-[14.5px] text-white/80`}>{resume}</p>
+            )}
           </div>
+          )}
+          {twin.does.length > 0 && (
           <ul className="grid list-none gap-1 pl-4 text-[13px] text-white/90 sm:gap-1.5 sm:text-[14px]">
             {twin.does.map((ligne) => (
               <li key={ligne} className="flex gap-2">
@@ -96,9 +108,11 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
               </li>
             ))}
           </ul>
+          )}
         </div>
+        )}
 
-        {onBascule && (
+        {onBascule && aDetails && (
           <>
             <button
               type="button"
@@ -125,9 +139,11 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
             <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white">
               {twin.name}
             </h3>
-            <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: twin.accent }}>
-              {twin.role}
-            </p>
+            {twin.role && (
+              <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: twin.accent }}>
+                {twin.role}
+              </p>
+            )}
           </div>
           {action}
         </div>

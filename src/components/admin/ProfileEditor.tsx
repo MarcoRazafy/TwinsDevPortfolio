@@ -30,19 +30,19 @@ export default function ProfileEditor({ twin }: { twin: Twin }) {
         <Field label="Formation" htmlFor="t-studies">
           <input id="t-studies" name="studies" maxLength={120} defaultValue={twin.studies} className={inputClass} />
         </Field>
-        <Field label="Rôle *" htmlFor="t-role">
-          <input id="t-role" name="role" required maxLength={120} defaultValue={twin.role} className={inputClass} />
+        <Field label="Rôle" htmlFor="t-role">
+          <input id="t-role" name="role" maxLength={120} defaultValue={twin.role} className={inputClass} />
         </Field>
-        <Field label="Phrase d'accroche *" htmlFor="t-tagline">
-          <input id="t-tagline" name="tagline" required maxLength={200} defaultValue={twin.tagline} className={inputClass} />
+        <Field label="Phrase d'accroche" htmlFor="t-tagline">
+          <input id="t-tagline" name="tagline" maxLength={200} defaultValue={twin.tagline} className={inputClass} />
         </Field>
       </Fieldset>
 
       <Fieldset legend="Parcours">
-        <Field label="Parcours *" htmlFor="t-bio" hint="Séparez les paragraphes par une ligne vide (4 au maximum).">
-          <textarea id="t-bio" name="bio" required rows={7} maxLength={2400} defaultValue={twin.bio.join("\n\n")} className={inputClass} />
+        <Field label="Parcours" htmlFor="t-bio" hint="Séparez les paragraphes par une ligne vide (4 au maximum).">
+          <textarea id="t-bio" name="bio" rows={7} maxLength={2400} defaultValue={twin.bio.join("\n\n")} className={inputClass} />
         </Field>
-        <Field label="Ce qu'il fait sur un projet *" hint="3 points, affichés en cartes.">
+        <Field label="Ce qu'il fait sur un projet" hint="Jusqu'à 3 points, affichés quand on touche la photo.">
           {[0, 1, 2].map((i) => (
             <input key={i} name="does" maxLength={120} defaultValue={twin.does[i]} aria-label={`Point ${i + 1}`} className={inputClass} />
           ))}
@@ -50,7 +50,7 @@ export default function ProfileEditor({ twin }: { twin: Twin }) {
       </Fieldset>
 
       <Fieldset legend="Compétences">
-        <Field label="Spécialités" hint="Les 3 premières tournent autour du portrait.">
+        <Field label="Spécialités" hint="Elles défilent en bas de la carte si aucune catégorie n’est remplie.">
           <TechPicker name="stack" initial={twin.stack} max={Infinity} label="Spécialités" />
         </Field>
         <div className="flex flex-col gap-3">
