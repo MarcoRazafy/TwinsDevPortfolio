@@ -102,11 +102,6 @@ function CarteAvis({ t }: { t: Testimonial }) {
         height={382}
         className="h-9 w-auto drop-shadow-[0_0_18px_rgba(34,197,94,0.45)]"
       />
-      {t.example && (
-        <span className="mt-3 rounded-full bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
-          Exemple
-        </span>
-      )}
       <blockquote className="my-auto py-6 text-[16.5px] leading-relaxed text-white/90 text-pretty">{t.quote}</blockquote>
       <figcaption className="flex items-center gap-3 text-left">
         <Logo item={t} />
