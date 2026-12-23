@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Twin } from "@/lib/team";
 import { TECH, techColor, techLabel, type TechKey } from "@/lib/tech";
 
@@ -33,22 +34,23 @@ type Props = {
   ouvert?: boolean;
   /** Appui sur la photo : affiche ou cache la présentation (carte de devant seulement). */
   onBascule?: () => void;
-  /** Bouton rond à droite du prénom. */
-  action?: ReactNode;
+  /** Flèche ronde à droite du nom : fait passer `suivant` devant (carte de devant seulement). */
+  onSuivant?: () => void;
+  suivant?: string;
 };
 
 /**
- * Carte d'un profil : photo détourée sur un fond coloré avec un dessin au trait qui raconte son métier, le prénom,
+ * Carte d'un profil : photo détourée sur un fond coloré avec un dessin au trait qui raconte son métier, le nom,
  * le rôle et toutes ses compétences qui défilent en bas. Un appui sur la photo montre sa présentation par-dessus,
- * sur un fond flouté ; un second appui revient à la photo.
+ * sur un fond flouté ; un second appui revient à la photo. Tous les textes sont facultatifs (admin).
  */
-export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Props) {
+export function TwinCard({ twin, active, ouvert = false, onBascule, onSuivant, suivant }: Props) {
   const groupes = twin.skills?.flatMap((g) => g.items) ?? [];
-  const toutes: TechKey[] = [...new Set(groupes.length ? groupes : twin.stack)];
-  const idDetails = `presentation-${twin.slug}`;
-  // Tous les textes sont facultatifs dans l'admin : sans aucun, la photo ne s'ouvre pas
+  const competences: TechKey[] = [...new Set(groupes.length ? groupes : twin.stack)];
   const resume = twin.bio[0];
   const aDetails = Boolean(twin.tagline || resume || twin.does.length);
+  const idDetails = `presentation-${twin.slug}`;
+
   return (
     <div
       className="group/carte relative flex h-full flex-col overflow-hidden rounded-[30px] border bg-[#0a0f16] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] transition-colors duration-500"
@@ -75,41 +77,40 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
           height={twin.image.height}
           sizes="(min-width: 640px) 520px, 85vw"
           draggable={false}
-          className={`absolute bottom-0 left-1/2 h-[97%] w-auto max-w-none -translate-x-1/2 select-none transition-transform duration-500 ease-out motion-reduce:transition-none ${ouvert ? "scale-[1.06]" : "group-hover/carte:scale-[1.03]"}`}
-          style={{ transformOrigin: "50% 100%" }}
+          className={`absolute bottom-0 left-1/2 h-[97%] w-auto max-w-none origin-bottom -translate-x-1/2 select-none transition-transform duration-500 ease-out motion-reduce:transition-none ${ouvert ? "scale-[1.06]" : "group-hover/carte:scale-[1.03]"}`}
         />
 
         {aDetails && (
-        <div
-          id={idDetails}
-          inert={!ouvert}
-          className={`absolute inset-0 z-[2] flex flex-col justify-end gap-3 bg-[#05080d]/60 p-5 pt-14 backdrop-blur-md sm:gap-4 transition-opacity duration-300 motion-reduce:transition-none sm:p-8 ${ouvert ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        >
-          {(twin.tagline || resume) && (
-          <div className="border-l-[3px] pl-4" style={{ borderColor: twin.accent }}>
-            {twin.tagline && (
-            <p className="font-[family-name:var(--font-display)] text-[clamp(1.05rem,2.2vw,1.45rem)] font-semibold leading-snug text-white">
-              {twin.tagline}
-            </p>
+          <div
+            id={idDetails}
+            inert={!ouvert}
+            className={`absolute inset-0 z-[2] flex flex-col justify-end gap-3 bg-[#05080d]/60 p-5 pt-14 backdrop-blur-md transition-opacity duration-300 motion-reduce:transition-none sm:gap-4 sm:p-8 ${ouvert ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          >
+            {(twin.tagline || resume) && (
+              <div className="flex flex-col gap-2 border-l-[3px] pl-4" style={{ borderColor: twin.accent }}>
+                {twin.tagline && (
+                  <p className="font-[family-name:var(--font-display)] text-[clamp(1.05rem,2.2vw,1.45rem)] font-semibold leading-snug text-white">
+                    {twin.tagline}
+                  </p>
+                )}
+                {resume && (
+                  <p className="line-clamp-4 text-[13.5px] leading-relaxed text-white/80 sm:line-clamp-6 sm:text-[14.5px]">{resume}</p>
+                )}
+              </div>
             )}
-            {resume && (
-            <p className={`line-clamp-4 ${twin.tagline ? "mt-2 " : ""} text-[13.5px] leading-relaxed sm:line-clamp-6 sm:text-[14.5px] text-white/80`}>{resume}</p>
+            {twin.does.length > 0 && (
+              <ul className="grid list-none gap-1 pl-4 text-[13px] text-white/90 sm:gap-1.5 sm:text-[14px]">
+                {twin.does.map((ligne) => (
+                  <li key={ligne} className="flex gap-2">
+                    <span aria-hidden style={{ color: twin.accent }}>
+                      ›
+                    </span>
+                    {ligne}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-          )}
-          {twin.does.length > 0 && (
-          <ul className="grid list-none gap-1 pl-4 text-[13px] text-white/90 sm:gap-1.5 sm:text-[14px]">
-            {twin.does.map((ligne) => (
-              <li key={ligne} className="flex gap-2">
-                <span aria-hidden style={{ color: twin.accent }}>
-                  ›
-                </span>
-                {ligne}
-              </li>
-            ))}
-          </ul>
-          )}
-        </div>
         )}
 
         {onBascule && aDetails && (
@@ -132,21 +133,39 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
         )}
       </div>
 
-      {/* ── Prénom, rôle ── */}
-      <div className="px-6 pt-5 sm:px-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white [overflow-wrap:anywhere]">
-              {twin.name}
-            </h3>
-            {twin.role && (
-              <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: twin.accent }}>
-                {twin.role}
-              </p>
-            )}
-          </div>
-          {action}
+      {/* ── Nom, rôle, flèche ── */}
+      <div className="flex items-start justify-between gap-4 px-6 pt-5 sm:px-8">
+        <div className="min-w-0">
+          <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white [overflow-wrap:anywhere]">
+            {twin.name}
+          </h3>
+          {twin.role && (
+            <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: twin.accent }}>
+              {twin.role}
+            </p>
+          )}
         </div>
+        {onSuivant ? (
+          <button
+            type="button"
+            onClick={onSuivant}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-label={`Voir ${suivant}`}
+            title={`Voir ${suivant}`}
+            className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full text-[#04130a] transition-[scale,box-shadow] duration-300 ease-out hover:scale-105 hover:shadow-[0_0_26px_-4px_rgba(74,222,128,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-95"
+            style={{ background: twin.accent }}
+          >
+            <ArrowRight size={20} strokeWidth={2.4} aria-hidden />
+          </button>
+        ) : (
+          <span
+            aria-hidden
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px]"
+            style={{ borderColor: twin.accent, color: twin.accent }}
+          >
+            <ArrowUpRight size={20} strokeWidth={2.2} />
+          </span>
+        )}
       </div>
 
       {/* ── Toutes les compétences, qui défilent toutes seules (pause au survol) ── */}
@@ -155,12 +174,13 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Pr
           <ul
             aria-label={`Compétences de ${twin.name}`}
             className={`flex w-max list-none ${active ? "defile" : ""}`}
-            style={{ "--duree": `${Math.max(20, toutes.length * 2.6)}s` } as CSSProperties}
+            style={{ "--duree": `${Math.max(20, competences.length * 2.6)}s` } as CSSProperties}
           >
-            {[...toutes, ...toutes].map((key, i) => (
+            {/* La liste est doublée pour boucler sans saut ; la copie est cachée aux lecteurs d'écran */}
+            {[...competences, ...competences].map((key, i) => (
               <li
                 key={`${key}-${i}`}
-                aria-hidden={i >= toutes.length || undefined}
+                aria-hidden={i >= competences.length || undefined}
                 className="flex shrink-0 items-center gap-2 pr-7 text-[14px] text-white/85"
               >
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={{ fill: techColor(key) }}>

@@ -5,38 +5,30 @@ export type SkillGroup = { label: string; items: TechKey[] };
 export type Twin = {
   slug: string;
   name: string;
-  /** Nom complet, affiché en petit sous le prénom. */
-  fullName?: string;
-  /** Formation, affichée à côté du nom complet. */
-  studies?: string;
   /** Rôle en une ligne, ex. « Développeur front-end & designer ». */
   role: string;
-  /** Phrase d'accroche, affichée sous le nom. */
+  /** Phrase d'accroche, en tête de la présentation (quand on touche la photo). */
   tagline: string;
-  /** Parcours, 2 à 3 paragraphes courts. */
+  /** Parcours : le premier paragraphe s'affiche dans la présentation. */
   bio: string[];
-  /** Ce qu'il fait concrètement sur un projet, 3 points. */
+  /** Ce qu'il fait concrètement sur un projet (jusqu'à 3 points), sous la présentation. */
   does: string[];
-  /** Spécialités (clés de src/lib/tech.ts). Les 3 premières flottent aussi autour du portrait. */
+  /** Spécialités (clés de src/lib/tech.ts) : elles défilent sur la carte si `skills` est vide. */
   stack: TechKey[];
-  /** Compétences rangées par catégorie : si présent, remplace la rangée `stack` sous le texte. */
+  /** Compétences rangées par catégorie : elles défilent en bas de la carte. */
   skills?: SkillGroup[];
   links: { linkedin?: string; github?: string; email?: string };
   /** Portrait détouré (chemin public) et ses dimensions. */
   image: { src: string; width: number; height: number };
-  /** Teinte du halo derrière le portrait. */
+  /** Couleur de la carte (fond, dessin, rôle, flèche). */
   accent: string;
-  /** Textes d'exemple, affichés avec une étiquette « à personnaliser » : à retirer une fois les vrais textes en place. */
-  example?: boolean;
 };
 
-/* Les deux profils de la section « À propos ». Les textes sont des exemples : remplace-les par vos vrais
-   rôles, parcours et liens, puis retire `example: true`. */
+/* Les deux profils de la section « À propos » (valeurs de départ ; modifiables depuis l'admin). */
 export const TEAM: Twin[] = [
   {
     slug: "marco",
     name: "Marco",
-    fullName: "Fahendrena Marco RAZAFIMAMONJY",
     role: "Développeur front-end & designer",
     tagline: "Il dessine les interfaces et les fait vivre à l'écran.",
     bio: [
@@ -48,13 +40,10 @@ export const TEAM: Twin[] = [
     links: { linkedin: "#apropos", github: "#apropos" },
     image: { src: "/team/marco.webp", width: 1100, height: 1134 },
     accent: "#22c55e",
-    example: true,
   },
   {
     slug: "loic",
     name: "Loïc",
-    fullName: "Faneva Loïc RAZAFIMAMONJY",
-    studies: "Intégration et développement",
     role: "Développeur fullstack · Workflow & DevOps",
     tagline: "Il automatise, connecte et sécurise ce qui tourne derrière.",
     bio: [

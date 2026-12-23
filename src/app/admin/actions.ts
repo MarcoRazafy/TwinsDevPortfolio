@@ -399,7 +399,6 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
     content.team[index] = {
       ...previous,
       name,
-      studies: text(fd, "studies", 120) || undefined,
       role,
       tagline,
       bio,
@@ -409,7 +408,6 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
       links: { ...(linkedin && { linkedin }), ...(github && { github }), ...(email && { email }) },
       accent: COLOR_OK.test(accent) ? accent : previous.accent,
       image: newImage ?? previous.image,
-      example: false,
     };
     if (newImage) replaced = previous.image.src;
   });

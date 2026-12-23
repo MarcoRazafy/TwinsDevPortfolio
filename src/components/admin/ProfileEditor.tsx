@@ -22,9 +22,6 @@ export default function ProfileEditor({ twin }: { twin: Twin }) {
         <Field label="Nom *" htmlFor="t-name" hint="Affiché en grand sur la carte.">
           <input id="t-name" name="name" required maxLength={60} defaultValue={twin.name} className={inputClass} />
         </Field>
-        <Field label="Formation" htmlFor="t-studies">
-          <input id="t-studies" name="studies" maxLength={120} defaultValue={twin.studies} className={inputClass} />
-        </Field>
         <Field label="Rôle" htmlFor="t-role">
           <input id="t-role" name="role" maxLength={120} defaultValue={twin.role} className={inputClass} />
         </Field>
