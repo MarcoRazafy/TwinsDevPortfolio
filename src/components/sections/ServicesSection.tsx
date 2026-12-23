@@ -64,15 +64,13 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       className={`group relative flex min-h-[300px] flex-col overflow-hidden rounded-[22px] bg-[#0d1117] ring-1 ring-inset ring-white/[0.07] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-28px_rgba(34,197,94,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-0 ${PLACE[index] ?? ""}`}
     >
       <div className="relative min-h-[220px] flex-1 overflow-hidden lg:min-h-0">
-        {/* Fond : la même image, floutée, pour remplir la carte sans couper le visuel */}
-        <Image src={`/services/${service.slug}.webp`} alt="" fill sizes="200px" className="scale-110 object-cover opacity-60 blur-2xl" />
         <Image
           src={`/services/${service.slug}.webp`}
           alt=""
           fill
           unoptimized
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-          className="object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
       <h3 className="relative bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-accent/[0.08] px-5 py-4 text-center font-[family-name:var(--font-display)] text-[1.15rem] font-semibold tracking-[-0.01em] text-white">
