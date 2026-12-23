@@ -104,7 +104,7 @@ export default function PhoneStage({ background, children }: Props) {
       <section
         id="accueil"
         data-stage
-        className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-16 sm:px-8 lg:py-12"
+        className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 pb-16 pt-24 sm:px-8 sm:pt-28 lg:pb-12 lg:pt-28"
       >
         {/* Seul l'arrière-plan attend l'URL : le téléphone fait partie de la coquille statique */}
         <Suspense fallback={null}>

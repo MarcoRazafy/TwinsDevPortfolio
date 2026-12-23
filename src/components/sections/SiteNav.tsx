@@ -80,7 +80,6 @@ export default function SiteNav() {
     liste.scrollTo({ left: cible, behavior: reduce ? "auto" : "smooth" });
   }, [enCours, reduce]);
 
-  const contactEnCours = enCours === "contact";
 
   return (
     <motion.nav
@@ -144,19 +143,6 @@ export default function SiteNav() {
             );
           })}
         </ul>
-
-        {/* Action principale : on écrit à TwinsDev */}
-        <a
-          href="#contact"
-          data-section="contact"
-          aria-current={contactEnCours ? "location" : undefined}
-          className={`flex h-10 shrink-0 items-center rounded-lg bg-gradient-to-r from-accent to-teal-400 px-2.5 font-[family-name:var(--font-display)] text-[13px] font-bold text-[#03140c] shadow-[0_10px_26px_-12px_rgba(34,197,94,0.9)] transition-[filter,box-shadow] duration-200 hover:brightness-110 sm:h-11 sm:px-5 sm:text-[14.5px] ${FOCUS} ${
-            contactEnCours ? "ring-2 ring-accent/50 ring-offset-2 ring-offset-[#0a0f1a]" : ""
-          }`}
-        >
-          <span className="sm:hidden">Contact</span>
-          <span className="hidden sm:inline">J&apos;ai un projet</span>
-        </a>
 
         {/* Progression de lecture de la page, au ras du bas de la barre */}
         <motion.span
