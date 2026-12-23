@@ -110,6 +110,16 @@ body {
   .holo-invite { animation: none; opacity: 0.45; }
 }
 
+/* Slogan : pixels lumineux qui scintillent (opacité seule) */
+@keyframes pixel-scintille {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+.pixel-scintille { animation: pixel-scintille 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pixel-scintille { animation: none; }
+}
+
 /* Les arrière-plans vivent dans src/components/backgrounds (un fichier par variante). */
 
 /* Mot mis en valeur dans les titres : dégradé vert → turquoise */

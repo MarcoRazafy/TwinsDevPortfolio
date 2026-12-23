@@ -4,24 +4,29 @@ import { motion, useReducedMotion } from "motion/react";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
-/** Éclats lumineux autour du slogan (position en %, taille en px, délai en s). */
-const SPARKS = [
-  { x: 12, y: 22, s: 18, d: 1.1 },
-  { x: 86, y: 18, s: 14, d: 1.3 },
-  { x: 78, y: 70, s: 22, d: 1.5 },
-  { x: 20, y: 74, s: 12, d: 1.25 },
-  { x: 50, y: 10, s: 10, d: 1.6 },
-  { x: 93, y: 48, s: 10, d: 1.4 },
-];
-
-/** Étoile à quatre branches. */
-function Spark({ size }: { size: number }) {
-  return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" className="drop-shadow-[0_0_10px_rgba(74,222,128,0.8)]">
-      <path d="M12 0c.6 6.3 5.7 11.4 12 12-6.3.6-11.4 5.7-12 12-.6-6.3-5.7-11.4-12-12C6.3 11.4 11.4 6.3 12 0Z" fill="#86efac" />
-    </svg>
-  );
+/** Générateur pseudo-aléatoire à graine fixe : les mêmes pixels côté serveur et côté navigateur. */
+function graine(n: number) {
+  return () => {
+    n = (n + 0x6d2b79f5) | 0;
+    let t = Math.imul(n ^ (n >>> 15), 1 | n);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
+const COULEURS = ["#4ade80", "#2dd4bf", "#86efac", "#38bdf8"];
+/** Pixels lumineux autour du slogan, comme les particules du globe (position en %, taille en px, scintillement). */
+const PIXELS = (() => {
+  const r = graine(7);
+  return Array.from({ length: 48 }, () => ({
+    x: +(r() * 100).toFixed(2),
+    y: +(r() * 100).toFixed(2),
+    s: 2 + Math.floor(r() * 3),
+    c: COULEURS[Math.floor(r() * COULEURS.length)],
+    o: +(0.25 + r() * 0.6).toFixed(2),
+    duree: +(2.4 + r() * 3).toFixed(2),
+    delai: +(r() * 4).toFixed(2),
+  }));
+})();
 
 /**
  * Bande « promesse » : le slogan en très grand, révélé mot par mot, « vous surprendre » en dégradé
@@ -38,31 +43,36 @@ export default function SloganSection() {
       aria-labelledby="promesse-titre"
       className="relative isolate flex min-h-[60vh] items-center overflow-hidden px-4 pb-6 pt-28 sm:px-8 lg:pb-8 lg:pt-36"
     >
-      {/* Halo et trame */}
+      {/* Fond : halo, trame et pixels, en fondu en haut et en bas pour se raccorder sans bord aux sections voisines */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[620px] w-[min(1100px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.22),rgba(45,212,191,0.08)_55%,transparent)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(190,255,220,0.16)_1px,transparent_1.4px)] [background-size:28px_28px] opacity-40 [mask-image:radial-gradient(55%_60%_at_50%_50%,#000,transparent)]"
-      />
-
-      {/* Éclats lumineux */}
-      {SPARKS.map((sp, i) => (
-        <motion.span
-          key={i}
+        className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_220px,#000_calc(100%-160px),transparent)]"
+      >
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[620px] w-[min(1100px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.22),rgba(45,212,191,0.08)_55%,transparent)]" />
+        <div
           aria-hidden
-          className="pointer-events-none absolute"
-          style={{ left: `${sp.x}%`, top: `${sp.y}%` }}
-          initial={reduce ? false : { opacity: 0, scale: 0, rotate: -45 }}
-          whileInView={{ opacity: 0.85, scale: 1, rotate: 0 }}
-          viewport={inView}
-          transition={{ type: "spring", stiffness: 260, damping: 14, delay: reduce ? 0 : sp.d }}
-        >
-          <Spark size={sp.s} />
-        </motion.span>
-      ))}
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(190,255,220,0.16)_1px,transparent_1.4px)] [background-size:28px_28px] opacity-40 [mask-image:radial-gradient(55%_60%_at_50%_50%,#000,transparent)]"
+        />
+
+        {/* Pixels lumineux qui scintillent */}
+        {PIXELS.map((px, i) => (
+          <span
+            key={i}
+            className="pixel-scintille absolute rounded-[1px]"
+            style={{
+              left: `${px.x}%`,
+              top: `${px.y}%`,
+              width: px.s,
+              height: px.s,
+              background: px.c,
+              boxShadow: `0 0 6px ${px.c}`,
+              opacity: px.o,
+              animationDuration: `${px.duree}s`,
+              animationDelay: `${px.delai}s`,
+            }}
+          />
+        ))}
+      </div>
 
       <div className="mx-auto flex w-full max-w-[1180px] flex-col items-center text-center">
         <motion.p

@@ -384,7 +384,7 @@ export default function ProjectsHologram({ projects, categories }: Props) {
   return (
     <div className="flex flex-col items-center">
       {/* ── Notice : cliquer (ou toucher) une légende pour faire sortir les projets ── */}
-      <p className="mt-6 inline-flex max-w-full items-center rounded-full border border-emerald-300/25 bg-[#0a0f1f]/80 px-4 py-2 text-[13px] text-emerald-50/85 shadow-[0_0_24px_-10px_rgba(52,211,153,0.8)] sm:text-[14px]">
+      <p className="mt-6 inline-flex max-w-full items-center px-4 py-2 text-[13px] text-emerald-50/85 sm:text-[14px]">
         <span>
           {category ? (
             <>
