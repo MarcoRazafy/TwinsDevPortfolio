@@ -10,7 +10,7 @@ type Props = {
 /** En-tête commun des sections : titre et phrase d'introduction. */
 export default function SectionHead({ id, title, lede }: Props) {
   return (
-    <div className="mb-12 flex max-w-[680px] flex-col gap-4 lg:mb-16">
+    <div className="mx-auto mb-12 flex max-w-[680px] flex-col items-center gap-4 text-center lg:mb-16">
       <h2
         id={id}
         className="font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-balance"

@@ -29,7 +29,7 @@ const cardIn: Variants = {
 /** Repère de partie : « 01 — Ce qu'on fait ». */
 function Kicker({ index, children, className = "" }: { index: string; children: ReactNode; className?: string }) {
   return (
-    <p className={`mb-6 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.16em] text-white/45 ${className}`}>
+    <p className={`mb-6 flex items-center justify-center gap-3 font-mono text-[12px] uppercase tracking-[0.16em] text-white/45 ${className}`}>
       <span className="text-accent-strong">{index}</span>
       <span aria-hidden className="h-px w-8 bg-gradient-to-r from-accent/60 to-transparent" />
       {children}

@@ -12,7 +12,7 @@ export default async function AboutSection() {
     >
 
       <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-8 lg:gap-10">
-        <div className="flex max-w-[680px] flex-col gap-4">
+        <div className="mx-auto flex max-w-[680px] flex-col items-center gap-4 text-center">
           <h2
             id="apropos-titre"
             className="font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-balance"
