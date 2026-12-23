@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import {
   Boxes,
   Building2,
-  Cloud,
   CreditCard,
   Globe,
   Layers,
@@ -76,15 +75,6 @@ export const SERVICES: Service[] = [
     includes: ["Mise en ligne", "Sauvegardes automatiques", "Surveillance et mises à jour"],
     pricing: "Forfait mensuel",
     accent: "#5eead4",
-  },
-  {
-    slug: "cloud",
-    icon: Cloud,
-    title: "Gestion cloud",
-    pitch: "Mise en place et gestion de vos services cloud : stockage, bases de données, performance, coûts maîtrisés.",
-    includes: ["Architecture cloud", "CDN et performance", "Suivi des coûts"],
-    pricing: "Sur devis",
-    accent: "#38bdf8",
   },
 ];
 
