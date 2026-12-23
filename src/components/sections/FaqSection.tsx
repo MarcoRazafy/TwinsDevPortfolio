@@ -1,7 +1,7 @@
-import FaqLivre from "./FaqLivre";
+import FaqAccordeon from "./FaqAccordeon";
 import SectionHead from "./SectionHead";
 
-/** Section « FAQ » : un livre ouvert, le sommaire à gauche et la réponse choisie à droite. */
+/** Section « FAQ » : les questions fréquentes en accordéon. */
 export default function FaqSection() {
   return (
     <section
@@ -18,7 +18,7 @@ export default function FaqSection() {
             </>
           }
         />
-        <FaqLivre />
+        <FaqAccordeon />
       </div>
     </section>
   );
