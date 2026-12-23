@@ -160,9 +160,6 @@ export default function ProjectSteps({ reduce, entete }: { reduce: boolean; ente
                 aria-hidden
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03140c]/70 via-transparent to-transparent"
               />
-              <span className="absolute bottom-3 left-4 font-mono text-[11px] uppercase tracking-[0.16em] text-white/80">
-                Étape {i2(actif)} / {i2(STEPS.length - 1)}
-              </span>
             </div>
 
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -188,4 +185,3 @@ export default function ProjectSteps({ reduce, entete }: { reduce: boolean; ente
   );
 }
 
-const i2 = (i: number) => String(i + 1).padStart(2, "0");
