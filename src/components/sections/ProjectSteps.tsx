@@ -16,30 +16,24 @@ const LEGENDES = [
   "Vous suivez l'avancement",
   "Mise en ligne et accès",
 ];
-/** Passage automatique à l'étape suivante, tant que le visiteur n'a rien choisi lui-même. */
+/** Passage automatique à l'étape suivante ; un clic choisit l'étape et relance le compte. */
 const DUREE = 5000;
 
 /**
  * Déroulé d'un projet : frise verticale numérotée à gauche, photo de l'étape choisie à droite.
- * Survoler, toucher ou sélectionner une étape l'affiche ; sinon les étapes défilent seules
+ * Un clic choisit l'étape ; sinon elles défilent seules toutes les 5 s
  * (seulement quand la frise est à l'écran, et jamais si le visiteur réduit les animations).
  */
 export default function ProjectSteps({ reduce }: { reduce: boolean }) {
   const [actif, setActif] = useState(0);
-  const [libre, setLibre] = useState(true); // défilement automatique tant que le visiteur n'a pas choisi
   const zone = useRef<HTMLDivElement>(null);
   const visible = useInView(zone, { amount: 0.4 });
 
   useEffect(() => {
-    if (!libre || reduce || !visible) return;
+    if (reduce || !visible) return;
     const t = setTimeout(() => setActif((i) => (i + 1) % STEPS.length), DUREE);
     return () => clearTimeout(t);
-  }, [actif, libre, reduce, visible]);
-
-  const choisir = (i: number) => {
-    setLibre(false);
-    setActif(i);
-  };
+  }, [actif, reduce, visible]);
 
   return (
     <div ref={zone} className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
@@ -53,8 +47,7 @@ export default function ProjectSteps({ reduce }: { reduce: boolean }) {
             <li key={step.title} className="relative">
               <button
                 type="button"
-                onClick={() => choisir(i)}
-                onMouseEnter={() => choisir(i)}
+                onClick={() => setActif(i)}
                 aria-pressed={on}
                 aria-controls="etape-photo"
                 className={`group flex w-full items-start gap-5 rounded-2xl p-2 pr-4 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
