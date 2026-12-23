@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
@@ -8,8 +8,8 @@ import { initials, type Testimonial } from "@/lib/testimonials";
 
 /** Hauteur de défilement (en hauteur d'écran) consacrée à chaque avis pendant que le paquet reste épinglé. */
 const PAR_AVIS = 0.55;
-/** Écran assez haut pour garder le paquet à l'écran pendant le défilement. */
-const ECRAN_EPINGLE = "(min-height: 600px)";
+/** Écran assez large et assez haut pour garder le paquet à l'écran pendant le défilement (sinon : carrousel). */
+const ECRAN_EPINGLE = "(min-width: 768px) and (min-height: 600px)";
 const suivreEcran = (cb: () => void) => {
   const m = window.matchMedia(ECRAN_EPINGLE);
   m.addEventListener("change", cb);
@@ -19,27 +19,22 @@ const suivreEcran = (cb: () => void) => {
 /**
  * Les avis en paquet de cartes inclinées. Le paquet reste épinglé à l'écran ; au défilement, la carte du dessus
  * s'envole vers le haut et dévoile la suivante, qui se redresse. Après le dernier avis, la page reprend.
- * Écran trop bas : les cartes se suivent simplement, à plat.
+ * Téléphone (ou écran trop bas) : carrousel qu'on fait glisser à gauche et à droite.
  */
 export default function TestimonialsShowcase({ testimonials }: { testimonials: Testimonial[] }) {
-  const reduce = useReducedMotion() ?? false;
   const epingle = useSyncExternalStore(suivreEcran, () => window.matchMedia(ECRAN_EPINGLE).matches, () => false);
+  return epingle ? <PaquetAvis testimonials={testimonials} /> : <CarrouselAvis testimonials={testimonials} />;
+}
+
+/** Grand écran : le paquet épinglé (suivi du défilement monté seulement quand le paquet est affiché). */
+function PaquetAvis({ testimonials }: { testimonials: Testimonial[] }) {
+  const reduce = useReducedMotion() ?? false;
   const piste = useRef<HTMLDivElement>(null);
   const n = testimonials.length;
   const { scrollYProgress } = useScroll({ target: piste, offset: ["start start", "end end"] });
   // Entrée : le paquet arrive penché et se redresse en montant dans l'écran
   const { scrollYProgress: entree } = useScroll({ target: piste, offset: ["start end", "start start"] });
   const penche = useTransform(entree, [0, 1], [-10, 0]);
-
-  if (!epingle) {
-    return (
-      <div className="mx-auto flex max-w-[400px] flex-col gap-5">
-        {testimonials.map((t) => (
-          <CarteAvis key={t.id} t={t} />
-        ))}
-      </div>
-    );
-  }
 
   return (
     <div ref={piste} style={{ height: `calc(100vh + ${(n - 1) * PAR_AVIS * 100}vh)` }}>
@@ -53,6 +48,68 @@ export default function TestimonialsShowcase({ testimonials }: { testimonials: T
           ))}
         </motion.div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Téléphone : les avis côte à côte, qu'on fait glisser à gauche ou à droite (une carte à la fois, calée au centre).
+ * Les points en dessous montrent l'avis affiché et permettent d'en choisir un.
+ */
+function CarrouselAvis({ testimonials }: { testimonials: Testimonial[] }) {
+  const piste = useRef<HTMLUListElement>(null);
+  const [actif, setActif] = useState(0);
+
+  const suivre = () => {
+    const el = piste.current;
+    if (el) setActif(Math.round(el.scrollLeft / el.clientWidth));
+  };
+  const aller = (i: number) => {
+    const el = piste.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <div className="-mx-4 sm:-mx-8">
+      <ul
+        ref={piste}
+        onScroll={suivre}
+        aria-label="Avis clients"
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {testimonials.map((t, i) => (
+          <li
+            key={t.id}
+            aria-roledescription="avis"
+            aria-label={`${i + 1} sur ${testimonials.length}`}
+            className="w-full shrink-0 snap-center px-4 sm:px-8"
+          >
+            <div className="mx-auto h-full max-w-[400px]">
+              <CarteAvis t={t} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {testimonials.length > 1 && (
+        <div className="mt-5 flex justify-center gap-1">
+          {testimonials.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => aller(i)}
+              aria-label={`Voir l'avis ${i + 1}`}
+              aria-current={actif === i ? "true" : undefined}
+              className="grid h-11 w-8 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+            >
+              <span
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  actif === i ? "w-6 bg-gradient-to-r from-accent to-teal-400" : "w-2.5 bg-white/25"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
