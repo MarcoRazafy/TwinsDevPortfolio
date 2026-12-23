@@ -24,7 +24,10 @@ export const SHARE_IMAGE = { url: "/brand/partage.png", width: 1200, height: 630
 export const SECTIONS = [
   { id: "projets", label: "Projets" },
   { id: "services", label: "Services" },
-  { id: "apropos", label: "À propos" },
+  { id: "specialites", label: "Spécialités" },
+  { id: "deroule", label: "Plan" },
+  { id: "apropos", label: "Équipe" },
+  { id: "avis", label: "Avis" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ] as const;

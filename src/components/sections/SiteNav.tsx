@@ -11,7 +11,8 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 const LIGNE_DE_LECTURE = 0.35;
 
 type SectionId = (typeof SECTIONS)[number]["id"];
-const LIENS = SECTIONS.filter((s) => s.id !== "contact");
+/** Toutes les sections, dans l'ordre de la page (Contact compris). */
+const LIENS = SECTIONS;
 
 /**
  * Suit la section affichée à l'écran. Les sections masquées (téléphone éteint) sont ignorées ;
@@ -124,7 +125,7 @@ export default function SiteNav() {
                   href={`#${s.id}`}
                   data-section={s.id}
                   aria-current={actif ? "location" : undefined}
-                  className={`relative flex h-11 items-center rounded-md px-1 font-[family-name:var(--font-display)] text-[12px] font-semibold transition-colors duration-200 sm:px-3 sm:text-[15px] ${FOCUS} ${
+                  className={`relative flex h-11 items-center rounded-md px-1 font-[family-name:var(--font-display)] text-[12px] font-semibold transition-colors duration-200 sm:px-2 sm:text-[14px] xl:px-3 xl:text-[15px] ${FOCUS} ${
                     actif ? "text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
@@ -135,7 +136,7 @@ export default function SiteNav() {
                       layoutId="nav-repere"
                       aria-hidden
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
-                      className="absolute inset-x-1 bottom-1.5 h-[2px] rounded-full bg-accent shadow-[0_0_10px_rgba(74,222,128,0.8)] sm:inset-x-3"
+                      className="absolute inset-x-1 bottom-1.5 h-[2px] rounded-full bg-accent shadow-[0_0_10px_rgba(74,222,128,0.8)] sm:inset-x-2 xl:inset-x-3"
                     />
                   )}
                 </a>

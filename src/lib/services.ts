@@ -61,7 +61,7 @@ export const SERVICES: Service[] = [
   {
     slug: "serveurs-vps",
     icon: Terminal,
-    title: "Configuration de serveurs VPS",
+    title: "Configuration de serveurs",
     pitch: "Installation et configuration de votre serveur via SSH : sécurisé, optimisé, prêt pour la production.",
     includes: ["Accès SSH sécurisé", "Pare-feu et certificats SSL", "Déploiement de vos applications"],
     pricing: "Sur devis",
