@@ -435,7 +435,6 @@ export async function saveTestimonial(_prev: ActionState, fd: FormData): Promise
 
   if (!company) return fail("Le nom de l'entreprise est obligatoire.");
   if (!quote) return fail("Le texte de l'avis est obligatoire.");
-  if (!author) return fail("Le nom du responsable est obligatoire.");
   if (website && !/^https?:\/\/[^\s]+$/.test(website)) return fail("Le site doit commencer par https://");
 
   const file = uploadedFile(fd, "logo");

@@ -61,9 +61,7 @@ export default function TestimonialsPanel({ testimonials }: { testimonials: Test
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-medium">{t.company}</p>
                 <p className="truncate text-[12px] text-white/45">
-                  {t.author}
-                  {t.role && ` · ${t.role}`}
-                  {t.example && " · exemple"}
+                  {[t.author, t.role, t.example && "exemple"].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <div className="flex shrink-0 items-center">
@@ -195,8 +193,8 @@ function TestimonialEditor({
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nom du responsable *" htmlFor="t-author">
-            <input id="t-author" name="author" required maxLength={80} defaultValue={t?.example ? "" : t?.author} className={inputClass} placeholder="Prénom Nom" />
+          <Field label="Nom du responsable" htmlFor="t-author">
+            <input id="t-author" name="author" maxLength={80} defaultValue={t?.example ? "" : t?.author} className={inputClass} placeholder="Prénom Nom" />
           </Field>
           <Field label="Poste ou service" htmlFor="t-role">
             <input id="t-role" name="role" maxLength={100} defaultValue={t?.role} className={inputClass} placeholder="Directrice marketing" />
