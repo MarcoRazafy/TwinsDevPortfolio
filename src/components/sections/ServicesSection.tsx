@@ -61,7 +61,7 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       viewport={VIEWPORT}
       data-ouvert={ouvert}
       onMouseLeave={() => setOuvert(false)}
-      className={`group relative flex min-h-[300px] flex-col overflow-hidden rounded-[22px] bg-[#0d1117] ring-1 ring-inset ring-white/[0.07] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-28px_rgba(34,197,94,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-0 ${PLACE[index] ?? ""}`}
+      className={`group relative flex min-h-[300px] w-[84%] shrink-0 snap-center flex-col sm:w-auto overflow-hidden rounded-[22px] bg-[#0d1117] ring-1 ring-inset ring-white/[0.07] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-28px_rgba(34,197,94,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-0 ${PLACE[index] ?? ""}`}
     >
       <div className="relative min-h-[220px] flex-1 overflow-hidden lg:min-h-0">
         <Image
@@ -248,6 +248,18 @@ function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
 /** Section « Services » : ce qu'on fait (cartes), nos spécialités (panneau), puis le déroulé d'un projet. */
 export default function ServicesSection() {
   const reduce = useReducedMotion() ?? false;
+  // Téléphone : carte de service affichée dans le carrousel
+  const grille = useRef<HTMLDivElement>(null);
+  const [carte, setCarte] = useState(0);
+  const pas = (el: HTMLDivElement) => (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth;
+  const suivreCarte = () => {
+    const el = grille.current;
+    if (el) setCarte(Math.round(el.scrollLeft / (pas(el) + 16)));
+  };
+  const allerCarte = (i: number) => {
+    const el = grille.current;
+    if (el) el.scrollTo({ left: i * (pas(el) + 16), behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
     <section id="services" aria-labelledby="services-titre" className="relative scroll-mt-24 px-4 pb-24 pt-10 sm:px-8 lg:pb-32 lg:pt-14">
@@ -263,9 +275,32 @@ export default function ServicesSection() {
 
         {/* ── 01 · Ce qu'on fait ── */}
         <Kicker index="01">Ce qu&apos;on fait</Kicker>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[repeat(10,54px)]">
+        {/* Téléphone : les cartes se font glisser à gauche et à droite ; à partir de sm : grille (bento sur grand écran) */}
+        <div
+          ref={grille}
+          onScroll={suivreCarte}
+          className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[repeat(10,54px)] [&::-webkit-scrollbar]:hidden"
+        >
           {SERVICES.map((service, i) => (
             <ServiceCard key={service.slug} service={service} index={i} reduce={reduce} />
+          ))}
+        </div>
+        <div className="mt-4 flex justify-center gap-1 sm:hidden">
+          {SERVICES.map((service, i) => (
+            <button
+              key={service.slug}
+              type="button"
+              onClick={() => allerCarte(i)}
+              aria-label={`Voir : ${service.title}`}
+              aria-current={carte === i ? "true" : undefined}
+              className="grid h-11 w-8 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  carte === i ? "w-6 bg-gradient-to-r from-accent to-teal-400" : "w-2.5 bg-white/25"
+                }`}
+              />
+            </button>
           ))}
         </div>
 
