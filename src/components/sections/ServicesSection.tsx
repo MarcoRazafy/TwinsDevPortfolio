@@ -219,8 +219,7 @@ export default function ServicesSection() {
 
         {/* ── 03 · Déroulé d'un projet ── */}
         <div id="deroule" className="mt-20 scroll-mt-24 lg:mt-28">
-          <Kicker index="03">Comment se passe un projet</Kicker>
-          <ProjectSteps reduce={reduce} />
+          <ProjectSteps reduce={reduce} entete={<Kicker index="03">Comment se passe un projet</Kicker>} />
         </div>
       </div>
     </section>

@@ -166,7 +166,7 @@ export default function PhoneStage({ background, children }: Props) {
         initial={false}
         animate={{ opacity: on ? 1 : 0 }}
         transition={reduce ? { duration: 0 } : { duration: 0.8, delay: on ? 0.6 : 0 }}
-        className={`relative isolate overflow-hidden bg-[#05070c] ${on ? "" : "hidden"}`}
+        className={`relative isolate overflow-clip bg-[#05070c] ${on ? "" : "hidden"}`}
       >
           {/* Un seul fond pour toutes les sections : trame de points et halos répartis sur la hauteur */}
           <div
