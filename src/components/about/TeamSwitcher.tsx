@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "motion/react";
+import { motion, useReducedMotion, type PanInfo } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Twin } from "@/lib/team";
 import { INSET, RAISED_SM, SURFACE } from "@/components/sections/neumorphism";
-import { TwinDetails } from "./TwinProfile";
 import { TwinCard } from "./TwinCard";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -15,35 +14,34 @@ const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 const FRONT = { x: "0%", y: "0%", scale: 1, opacity: 1, filter: "brightness(1) saturate(1)" };
 const BACK = { x: "30%", y: "-6%", scale: 0.8, opacity: 0.9, filter: "brightness(0.55) saturate(0.75)" };
 
-/* Le texte sort du côté opposé au geste, le suivant arrive de l'autre côté */
-const slide: Variants = {
-  enter: (d: number) => ({ opacity: 0, x: d * 60 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.65, ease: EXPO_OUT } },
-  exit: (d: number) => ({ opacity: 0, x: d * -60, transition: { duration: 0.25, ease: [0.4, 0, 1, 1] } }),
-};
-const fade: Variants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.25 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
-};
-
 /**
- * « L'équipe derrière vos projets » : un sélecteur (Marco / Loïc), les deux portraits empilés (la personne choisie
- * devant) et le texte de la personne choisie. On change en cliquant sur un nom ou sur la photo de derrière,
- * avec les flèches du clavier, ou en faisant glisser les photos.
+ * « L'équipe derrière vos projets » : un sélecteur (Marco / Loïc) et les deux cartes empilées, au centre
+ * (la personne choisie devant). On change avec un nom, la flèche de la carte, la carte de derrière, les flèches
+ * du clavier ou en faisant glisser. Un appui sur la photo affiche la présentation par-dessus.
  */
 export default function TeamSwitcher({ team }: { team: Twin[] }) {
   const reduce = useReducedMotion() ?? false;
   const uid = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [[index, dir], setState] = useState<[number, number]>([0, 1]);
+  const [index, setIndex] = useState(0);
+  const [ouvert, setOuvert] = useState(false);
   const count = team.length;
 
-  const select = useCallback((j: number) => setState((p) => (p[0] === j ? p : [j, j > p[0] ? 1 : -1])), []);
-  const step = useCallback((s: number) => setState(([i]) => [(i + s + count) % count, s]), [count]);
+  const select = useCallback((j: number) => {
+    setOuvert(false);
+    setIndex(j);
+  }, []);
+  const step = useCallback(
+    (s: number) => {
+      setOuvert(false);
+      setIndex((i) => (i + s + count) % count);
+    },
+    [count],
+  );
 
   /* ── Bascule automatique : 10 s après chaque changement, on passe à l'autre profil ──
-     Le minuteur repart de zéro quand le visiteur choisit lui-même, et ne tourne pas hors écran. */
+     Le minuteur repart de zéro quand le visiteur choisit lui-même ; il s'arrête hors écran et pendant la lecture
+     d'une présentation. */
   const [onScreen, setOnScreen] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -56,36 +54,40 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
   }, []);
 
   useEffect(() => {
-    if (!onScreen || count < 2) return;
-    const id = window.setTimeout(() => setState([(index + 1) % count, 1]), 10000);
+    if (!onScreen || ouvert || count < 2) return;
+    const id = window.setTimeout(() => setIndex((index + 1) % count), 10000);
     return () => window.clearTimeout(id);
-  }, [onScreen, count, index]);
+  }, [onScreen, ouvert, count, index]);
 
   // Onglets : les flèches gauche / droite passent d'un profil à l'autre (motif « tabs » de l'ARIA)
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     const next = (index + (e.key === "ArrowRight" ? 1 : -1) + count) % count;
-    setState([next, e.key === "ArrowRight" ? 1 : -1]);
+    select(next);
     tabs.current[next]?.focus();
   };
-  // Glisser les photos : la distance et l'élan du geste décident du sens
+
+  // Glisser les cartes : la distance et l'élan du geste décident du sens. Un glisser n'ouvre pas la présentation.
+  const aGlisse = useRef(false);
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const power = info.offset.x + info.velocity.x * 0.2;
     if (power < -60) step(1);
     else if (power > 60) step(-1);
+    window.setTimeout(() => (aGlisse.current = false), 0);
+  };
+  const basculer = () => {
+    if (aGlisse.current) return;
+    setOuvert((o) => !o);
   };
 
   const twin = team[index];
   if (!twin) return null;
 
   return (
-    <div
-      ref={hostRef}
-      className="flex flex-col gap-10 lg:gap-14"
-    >
+    <div ref={hostRef} className="flex flex-col items-center gap-10 lg:gap-12">
       {/* ── Sélecteur ── */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="flex flex-col items-center gap-3">
         <div role="tablist" aria-label="Choisir un profil" onKeyDown={onKeyDown} className={`inline-flex gap-1 rounded-full p-1.5 ${SURFACE} ${INSET}`}>
           {team.map((t, j) => {
             const on = j === index;
@@ -125,12 +127,15 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
             );
           })}
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">Touchez un nom ou glissez la carte</p>
+        <p className="text-center font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">Touchez la photo pour en savoir plus</p>
       </div>
 
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-24">
-        {/* ── Cartes empilées (on les fait glisser) ── */}
+      {/* ── Cartes empilées, au centre (on les fait glisser) ── */}
+      <div className="flex w-full justify-start sm:justify-center sm:pr-[100px]">
         <motion.div
+          role="tabpanel"
+          id={`${uid}-panel`}
+          aria-labelledby={`${uid}-tab-${twin.slug}`}
           initial={reduce ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-12% 0px" }}
@@ -139,10 +144,11 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.25}
           dragMomentum={false}
+          onDragStart={() => (aGlisse.current = true)}
           onDragEnd={onDragEnd}
-          className="relative w-[82%] max-w-[420px] cursor-grab sm:mx-auto sm:w-full active:cursor-grabbing lg:ml-0 lg:max-w-[460px]"
+          className="relative w-[88%] max-w-[520px] cursor-grab active:cursor-grabbing sm:w-full"
         >
-          <div className="relative aspect-[4/5]">
+          <div className="relative aspect-[3/4.6] sm:aspect-[4/5]">
             {team.map((t, j) => {
               const front = j === index;
               return (
@@ -160,6 +166,8 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
                   <TwinCard
                     twin={t}
                     active={front}
+                    ouvert={front && ouvert}
+                    onBascule={front ? basculer : undefined}
                     action={
                       front && count > 1 ? (
                         /* Flèche de la carte de devant : fait passer l'autre personne devant */
@@ -190,25 +198,6 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
             })}
           </div>
         </motion.div>
-
-        {/* ── Texte de la personne choisie ── */}
-        <div className="relative min-w-0">
-          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-            <motion.div
-              key={twin.slug}
-              custom={dir}
-              variants={reduce ? fade : slide}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              role="tabpanel"
-              id={`${uid}-panel`}
-              aria-labelledby={`${uid}-tab-${twin.slug}`}
-            >
-              <TwinDetails twin={twin} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
       </div>
     </div>
   );

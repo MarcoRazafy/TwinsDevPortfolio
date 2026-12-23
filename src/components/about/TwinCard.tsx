@@ -1,13 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import type { Twin } from "@/lib/team";
 import { TECH, techColor, techLabel, type TechKey } from "@/lib/tech";
-
-/* Les trois technos montrées en bas de la carte (sinon : les trois premières de sa pile) */
-const PHARES: Record<string, TechKey[]> = {
-  marco: ["figma", "react", "nextjs"],
-  loic: ["nodejs", "postgresql", "docker"],
-};
 
 /* Dessin au trait derrière la photo : une courbe avec ses poignées (design) ou des cubes (serveurs, conteneurs) */
 function Courbe() {
@@ -31,18 +25,32 @@ function Cubes() {
   return <path d={`${cube(330, 80, 70)} ${cube(70, 200, 55)} ${cube(265, 205, 45)}`} />;
 }
 
+type Props = {
+  twin: Twin;
+  /** Carte au premier plan (l'autre est derrière, dans l'ombre). */
+  active: boolean;
+  /** Présentation affichée par-dessus la photo. */
+  ouvert?: boolean;
+  /** Appui sur la photo : affiche ou cache la présentation (carte de devant seulement). */
+  onBascule?: () => void;
+  /** Bouton rond à droite du prénom. */
+  action?: ReactNode;
+};
+
 /**
- * Carte d'un profil : photo détourée sur un fond coloré avec un dessin au trait qui raconte son métier,
- * puis le prénom, le rôle, un bouton (`action`) et ses trois technos phares avec leur logo.
+ * Carte d'un profil : photo détourée sur un fond coloré avec un dessin au trait qui raconte son métier, le prénom,
+ * le rôle et toutes ses compétences qui défilent en bas. Un appui sur la photo montre sa présentation par-dessus,
+ * sur un fond flouté ; un second appui revient à la photo.
  */
-export function TwinCard({ twin, active, action }: { twin: Twin; active: boolean; action?: ReactNode }) {
-  const phares = (PHARES[twin.slug] ?? twin.stack).slice(0, 3);
+export function TwinCard({ twin, active, ouvert = false, onBascule, action }: Props) {
+  const toutes: TechKey[] = [...new Set(twin.skills ? twin.skills.flatMap((g) => g.items) : twin.stack)];
+  const idDetails = `presentation-${twin.slug}`;
   return (
     <div
-      className="group/carte relative flex h-full flex-col overflow-hidden rounded-[28px] border bg-[#0a0f16] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] transition-colors duration-500"
+      className="group/carte relative flex h-full flex-col overflow-hidden rounded-[30px] border bg-[#0a0f16] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] transition-colors duration-500"
       style={{ borderColor: active ? `${twin.accent}55` : "rgba(255,255,255,0.08)" }}
     >
-      {/* ── Photo sur son fond ── */}
+      {/* ── Photo sur son fond, et la présentation par-dessus ── */}
       <div
         className="relative min-h-0 flex-1 overflow-hidden"
         style={{ background: `radial-gradient(75% 85% at 50% 40%, ${twin.accent}4d, #06100d 78%)` }}
@@ -61,36 +69,92 @@ export function TwinCard({ twin, active, action }: { twin: Twin; active: boolean
           alt={active ? `Portrait de ${twin.name}` : ""}
           width={twin.image.width}
           height={twin.image.height}
-          sizes="(min-width: 1024px) 460px, 90vw"
+          sizes="(min-width: 640px) 520px, 85vw"
           draggable={false}
-          className="absolute bottom-0 left-1/2 h-[97%] w-auto max-w-none -translate-x-1/2 select-none transition-transform duration-500 ease-out group-hover/carte:scale-[1.03] motion-reduce:transition-none"
+          className={`absolute bottom-0 left-1/2 h-[97%] w-auto max-w-none -translate-x-1/2 select-none transition-transform duration-500 ease-out motion-reduce:transition-none ${ouvert ? "scale-[1.06]" : "group-hover/carte:scale-[1.03]"}`}
           style={{ transformOrigin: "50% 100%" }}
         />
+
+        <div
+          id={idDetails}
+          inert={!ouvert}
+          className={`absolute inset-0 z-[2] flex flex-col justify-end gap-3 bg-[#05080d]/60 p-5 pt-14 backdrop-blur-md sm:gap-4 transition-opacity duration-300 motion-reduce:transition-none sm:p-8 ${ouvert ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        >
+          <div className="border-l-[3px] pl-4" style={{ borderColor: twin.accent }}>
+            <p className="font-[family-name:var(--font-display)] text-[clamp(1.05rem,2.2vw,1.45rem)] font-semibold leading-snug text-white">
+              {twin.tagline}
+            </p>
+            <p className="mt-2 line-clamp-4 text-[13.5px] leading-relaxed sm:line-clamp-6 sm:text-[14.5px] text-white/80">{twin.bio[0]}</p>
+          </div>
+          <ul className="grid list-none gap-1 pl-4 text-[13px] text-white/90 sm:gap-1.5 sm:text-[14px]">
+            {twin.does.map((ligne) => (
+              <li key={ligne} className="flex gap-2">
+                <span aria-hidden style={{ color: twin.accent }}>
+                  ›
+                </span>
+                {ligne}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {onBascule && (
+          <>
+            <button
+              type="button"
+              onClick={onBascule}
+              aria-expanded={ouvert}
+              aria-controls={idDetails}
+              aria-label={ouvert ? `Revenir à la photo de ${twin.name}` : `Voir la présentation de ${twin.name}`}
+              className="absolute inset-0 z-[3] cursor-pointer rounded-t-[30px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute right-4 top-4 z-[4] rounded-full bg-black/45 px-3 py-1 text-[12px] font-semibold text-white/85 backdrop-blur"
+            >
+              {ouvert ? "Retour à la photo" : "Touchez pour en savoir plus"}
+            </span>
+          </>
+        )}
       </div>
 
-      {/* ── Prénom, rôle, technos ── */}
-      <div className="px-6 pb-5 pt-5 sm:px-7">
+      {/* ── Prénom, rôle ── */}
+      <div className="px-6 pt-5 sm:px-8">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,2.8rem)] font-semibold leading-none tracking-[-0.035em] text-white">
+            <h3 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-none tracking-[-0.035em] text-white">
               {twin.name}
-            </p>
+            </h3>
             <p className="mt-2 text-[15px] font-semibold leading-snug" style={{ color: twin.accent }}>
               {twin.role}
             </p>
           </div>
           {action}
         </div>
-        <ul className="mt-5 flex list-none justify-between gap-3 border-t border-white/10 pt-4" aria-label={`Technos phares de ${twin.name}`}>
-          {phares.map((key) => (
-            <li key={key} className="flex items-center gap-2 text-[14px] text-white/85">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={{ fill: techColor(key) }}>
-                <path d={TECH[key].icon.path} />
-              </svg>
-              {techLabel(key)}
-            </li>
-          ))}
-        </ul>
+      </div>
+
+      {/* ── Toutes les compétences, qui défilent toutes seules (pause au survol) ── */}
+      <div className="defile-hote mx-6 mt-5 border-t border-white/10 py-4 sm:mx-8">
+        <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+          <ul
+            aria-label={`Compétences de ${twin.name}`}
+            className={`flex w-max list-none ${active ? "defile" : ""}`}
+            style={{ "--duree": `${Math.max(20, toutes.length * 2.6)}s` } as CSSProperties}
+          >
+            {[...toutes, ...toutes].map((key, i) => (
+              <li
+                key={`${key}-${i}`}
+                aria-hidden={i >= toutes.length || undefined}
+                className="flex shrink-0 items-center gap-2 pr-7 text-[14px] text-white/85"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={{ fill: techColor(key) }}>
+                  <path d={TECH[key].icon.path} />
+                </svg>
+                {techLabel(key)}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );
