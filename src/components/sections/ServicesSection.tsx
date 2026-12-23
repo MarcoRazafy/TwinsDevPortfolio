@@ -254,7 +254,7 @@ export default function ServicesSection() {
   const reduce = useReducedMotion() ?? false;
 
   return (
-    <section id="services" aria-labelledby="services-titre" className="relative scroll-mt-24 px-4 py-24 sm:px-8 lg:py-32">
+    <section id="services" aria-labelledby="services-titre" className="relative scroll-mt-24 px-4 pb-24 pt-10 sm:px-8 lg:pb-32 lg:pt-14">
       <div className="mx-auto w-full max-w-[1180px]">
         <SectionHead
           id="services-titre"

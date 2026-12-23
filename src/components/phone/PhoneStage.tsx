@@ -2,7 +2,6 @@
 
 import { Suspense, use, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
 import type { BackgroundChoice } from "@/components/backgrounds/names";
 import { BACKGROUNDS } from "@/components/backgrounds/registry";
 import TwinsHero from "@/components/twins/TwinsHero";
@@ -144,19 +143,6 @@ export default function PhoneStage({ background, children }: Props) {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 bg-[linear-gradient(to_bottom,transparent,#05070c)]"
         />
 
-        {/* Invitation à défiler, une fois le site dévoilé */}
-        <motion.a
-          href="#projets"
-          aria-label="Découvrir la suite"
-          initial={false}
-          animate={on ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.6, delay: on ? 2.2 : 0 }}
-          inert={!on}
-          className="absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[12px] tracking-wide text-white/50 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Découvrir
-          <ChevronDown size={18} aria-hidden className="animate-bounce motion-reduce:animate-none" />
-        </motion.a>
       </section>
 
       {/* Le reste du site est toujours présent dans la page : les moteurs et les IA doivent pouvoir le lire sans

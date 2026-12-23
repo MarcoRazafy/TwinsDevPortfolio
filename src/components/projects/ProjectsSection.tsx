@@ -11,7 +11,7 @@ export default async function ProjectsSection() {
   const libelle = Object.fromEntries(categories.map((c) => [c.key, c.label]));
 
   return (
-    <section id="projets" aria-labelledby="projets-titre" className="relative scroll-mt-24 px-4 pb-24 pt-2 sm:px-8 lg:pb-32">
+    <section id="projets" aria-labelledby="projets-titre" className="relative scroll-mt-24 px-4 pb-4 pt-2 sm:px-8 lg:pb-6">
       <div className="mx-auto w-full max-w-[1180px]">
         <h2 id="projets-titre" className="sr-only">
           Nos projets

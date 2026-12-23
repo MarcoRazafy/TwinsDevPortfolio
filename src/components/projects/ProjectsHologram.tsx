@@ -530,80 +530,82 @@ export default function ProjectsHologram({ projects, categories }: Props) {
         ))}
       </div>
 
-      {/* ── Barre compacte : projet placé devant, ouverture de l'écran, navigation ── */}
-      <div
-        className="relative z-40 -mt-4 w-full max-w-[780px] px-1 sm:-mt-8"
-        onPointerEnter={() => (panelHovered.current = true)}
-        onPointerLeave={() => (panelHovered.current = false)}
-        onFocus={(e) => {
-          // Focus clavier seulement : un clic de souris ne doit pas figer la rotation
-          if ((e.target as HTMLElement).matches(":focus-visible")) panelFocused.current = true;
-        }}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) panelFocused.current = false;
-        }}
-      >
-        <div className="relative flex flex-wrap items-center gap-3 overflow-hidden rounded-[22px] border border-sky-300/15 bg-[linear-gradient(160deg,rgba(14,30,60,0.94),rgba(5,11,24,0.97))] p-3 pl-4 shadow-[0_24px_60px_-30px_rgba(2,132,199,0.55)] sm:flex-nowrap sm:p-3.5 sm:pl-5">
-          <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/60 to-transparent" />
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeProject?.slug ?? "vide"}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.25 }}
-              className="min-w-0 flex-1"
-            >
-              {activeProject ? (
-                <>
-                  {activeProject.kind && (
-                    <p className="truncate font-mono text-[10.5px] uppercase tracking-[0.14em]" style={{ color: activeProject.accent }}>
-                      {activeProject.kind}
-                    </p>
-                  )}
-                  <p className="truncate font-[family-name:var(--font-display)] text-[1.02rem] font-semibold">{activeProject.title}</p>
-                </>
-              ) : (
-                <p className="text-[14px] leading-snug text-muted">
-                  {category
-                    ? "Projection en cours…"
-                    : "Choisissez une catégorie sur le globe, puis touchez un projet pour l'ouvrir."}
-                </p>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {category && (
-            <div className="flex shrink-0 items-center gap-1.5">
-              <IconButton label="Projet précédent" onClick={() => stepBar(-1)}>
-                <ChevronLeft size={18} aria-hidden />
-              </IconButton>
-              <span aria-hidden className="px-1 font-mono text-[12px] tabular-nums tracking-wider text-sky-100/50">
-                {String((openIndex ?? Math.max(activeIndex, 0)) + 1).padStart(2, "0")}
-                <span className="text-sky-100/25">/</span>
-                {String(currentList.length).padStart(2, "0")}
-              </span>
-              <IconButton label="Projet suivant" onClick={() => stepBar(1)}>
-                <ChevronRight size={18} aria-hidden />
-              </IconButton>
-              <IconButton label={autoplay ? "Mettre en pause la rotation" : "Lancer la rotation"} onClick={() => setChoice(!autoplay)}>
-                {autoplay ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden className="translate-x-[1px]" />}
-              </IconButton>
-              <button
-                type="button"
-                disabled={!activeProject && openIndex === null}
-                onClick={() => (openIndex !== null ? closeScreen() : openProject(activeKey))}
-                aria-expanded={openIndex !== null}
-                aria-controls="ecran-projet"
-                className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-sky-300/15 px-4 text-[13px] font-semibold text-sky-100 ring-1 ring-inset ring-sky-300/40 transition-colors hover:bg-sky-300/25 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+      {/* ── Barre compacte : projet placé devant, ouverture de l'écran, navigation ── (seulement une fois une catégorie choisie) */}
+      {(category || activeProject) && (
+        <div
+          className="relative z-40 -mt-4 w-full max-w-[780px] px-1 sm:-mt-8"
+          onPointerEnter={() => (panelHovered.current = true)}
+          onPointerLeave={() => (panelHovered.current = false)}
+          onFocus={(e) => {
+            // Focus clavier seulement : un clic de souris ne doit pas figer la rotation
+            if ((e.target as HTMLElement).matches(":focus-visible")) panelFocused.current = true;
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) panelFocused.current = false;
+          }}
+        >
+          <div className="relative flex flex-wrap items-center gap-3 overflow-hidden rounded-[22px] border border-sky-300/15 bg-[linear-gradient(160deg,rgba(14,30,60,0.94),rgba(5,11,24,0.97))] p-3 pl-4 shadow-[0_24px_60px_-30px_rgba(2,132,199,0.55)] sm:flex-nowrap sm:p-3.5 sm:pl-5">
+            <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/60 to-transparent" />
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeProject?.slug ?? "vide"}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.25 }}
+                className="min-w-0 flex-1"
               >
-                {openIndex !== null ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
-                {openIndex !== null ? "Fermer" : "Ouvrir"}
-              </button>
-            </div>
-          )}
+                {activeProject ? (
+                  <>
+                    {activeProject.kind && (
+                      <p className="truncate font-mono text-[10.5px] uppercase tracking-[0.14em]" style={{ color: activeProject.accent }}>
+                        {activeProject.kind}
+                      </p>
+                    )}
+                    <p className="truncate font-[family-name:var(--font-display)] text-[1.02rem] font-semibold">{activeProject.title}</p>
+                  </>
+                ) : (
+                  <p className="text-[14px] leading-snug text-muted">
+                    {category
+                      ? "Projection en cours…"
+                      : "Choisissez une catégorie sur le globe, puis touchez un projet pour l'ouvrir."}
+                  </p>
+                )}
+              </motion.div>
+            </AnimatePresence>
+  
+            {category && (
+              <div className="flex shrink-0 items-center gap-1.5">
+                <IconButton label="Projet précédent" onClick={() => stepBar(-1)}>
+                  <ChevronLeft size={18} aria-hidden />
+                </IconButton>
+                <span aria-hidden className="px-1 font-mono text-[12px] tabular-nums tracking-wider text-sky-100/50">
+                  {String((openIndex ?? Math.max(activeIndex, 0)) + 1).padStart(2, "0")}
+                  <span className="text-sky-100/25">/</span>
+                  {String(currentList.length).padStart(2, "0")}
+                </span>
+                <IconButton label="Projet suivant" onClick={() => stepBar(1)}>
+                  <ChevronRight size={18} aria-hidden />
+                </IconButton>
+                <IconButton label={autoplay ? "Mettre en pause la rotation" : "Lancer la rotation"} onClick={() => setChoice(!autoplay)}>
+                  {autoplay ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden className="translate-x-[1px]" />}
+                </IconButton>
+                <button
+                  type="button"
+                  disabled={!activeProject && openIndex === null}
+                  onClick={() => (openIndex !== null ? closeScreen() : openProject(activeKey))}
+                  aria-expanded={openIndex !== null}
+                  aria-controls="ecran-projet"
+                  className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-sky-300/15 px-4 text-[13px] font-semibold text-sky-100 ring-1 ring-inset ring-sky-300/40 transition-colors hover:bg-sky-300/25 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                >
+                  {openIndex !== null ? <Minimize2 size={14} aria-hidden /> : <Maximize2 size={14} aria-hidden />}
+                  {openIndex !== null ? "Fermer" : "Ouvrir"}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Écran virtuel du projet ouvert */}
       <ProjectScreen
