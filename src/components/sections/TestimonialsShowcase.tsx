@@ -3,7 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { ArrowUpRight, Quote } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { initials, type Testimonial } from "@/lib/testimonials";
 
 /** Hauteur de défilement (en hauteur d'écran) consacrée à chaque avis pendant que le paquet reste épinglé. */
@@ -91,11 +91,17 @@ function CartePaquet({
   );
 }
 
-/** La carte : guillemets, avis, puis l'entreprise et la personne qui le donne. */
+/** La carte : logo TwinsDev, avis, puis l'entreprise et la personne qui le donne. */
 function CarteAvis({ t }: { t: Testimonial }) {
   return (
     <figure className="flex h-full min-h-[420px] flex-col items-center rounded-[22px] border border-accent/40 bg-[#07090d] px-7 py-8 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.95),0_0_40px_-24px_rgba(34,197,94,0.6)]">
-      <Quote size={40} aria-hidden className="fill-accent/20 text-accent-strong drop-shadow-[0_0_18px_rgba(34,197,94,0.45)]" />
+      <Image
+        src="/brand/twinsdev-mark-v3.webp"
+        alt=""
+        width={747}
+        height={382}
+        className="h-9 w-auto drop-shadow-[0_0_18px_rgba(34,197,94,0.45)]"
+      />
       {t.example && (
         <span className="mt-3 rounded-full bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
           Exemple
