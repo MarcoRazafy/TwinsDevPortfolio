@@ -21,8 +21,8 @@ const LIENS = [
 /** Pied de page : liens à gauche, e-mail et téléphones à droite ; puis les cartes TwinsDev, LinkedIn et TwinsChat ; mentions légales en bas. */
 export default function SiteFooter() {
   return (
-    // pb-28 : la bulle TwinsChat (fixe, en bas à droite) ne recouvre pas la dernière ligne
-    <footer className="border-t border-white/10 px-4 pb-28 pt-10 sm:px-8">
+    // pb-20 : la bulle TwinsChat (fixe, en bas à droite) ne recouvre pas le bas du pied de page
+    <footer className="overflow-hidden border-t border-white/10 px-4 pb-20 pt-10 sm:px-8">
       <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-8">
         <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
           {/* ── Liens à gauche ; e-mail et téléphones à droite ── */}
@@ -89,7 +89,7 @@ export default function SiteFooter() {
             <span className="font-[family-name:var(--font-display)] text-[16px] font-semibold text-white">TwinsChat</span>
           </Carte>
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-[13px] text-muted">
+        <div className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-[13px] text-muted">
           <Link
             href="/confidentialite"
             className="inline-flex min-h-9 items-center rounded-md px-1 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -100,6 +100,31 @@ export default function SiteFooter() {
             © <Year /> {SITE.name}
           </span>
         </div>
+        {/* Grand « TWINSDEV » en contour, derrière la dernière ligne ; le texte s'étire pile sur toute la largeur.
+            Police système non variable : la police du site, variable, dessine des traits parasites en contour. */}
+        <svg aria-hidden viewBox="0 0 1000 150" className="pointer-events-none -mt-12 w-full select-none sm:-mt-16">
+          <defs>
+            <linearGradient id="pied-contour" x1="0" x2="1">
+              <stop offset="0" stopColor="#22c55e" stopOpacity="0.55" />
+              <stop offset="0.5" stopColor="#2dd4bf" stopOpacity="0.35" />
+              <stop offset="1" stopColor="#22c55e" stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <text
+            x="500"
+            y="138"
+            textAnchor="middle"
+            textLength="996"
+            lengthAdjust="spacingAndGlyphs"
+            fill="none"
+            stroke="url(#pied-contour)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            className="font-[family-name:'Arial_Black',Arial,sans-serif] text-[170px] font-black"
+          >
+            TWINSDEV
+          </text>
+        </svg>
       </div>
     </footer>
   );
