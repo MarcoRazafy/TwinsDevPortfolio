@@ -3,16 +3,17 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "motion/react";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Twin } from "@/lib/team";
 import { INSET, RAISED_SM, SURFACE } from "@/components/sections/neumorphism";
-import { TwinDetails, TwinPortrait } from "./TwinProfile";
+import { TwinDetails } from "./TwinProfile";
+import { TwinCard } from "./TwinCard";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
-/* Pile de portraits : la personne choisie devant ; l'autre derrière, en haut à droite, plus petite et dans l'ombre */
+/* Pile de cartes : la personne choisie devant ; l'autre derrière, en haut à droite, plus petite et dans l'ombre */
 const FRONT = { x: "0%", y: "0%", scale: 1, opacity: 1, filter: "brightness(1) saturate(1)" };
-const BACK = { x: "34%", y: "-6%", scale: 0.78, opacity: 0.8, filter: "brightness(0.5) saturate(0.75)" };
+const BACK = { x: "30%", y: "-6%", scale: 0.8, opacity: 0.9, filter: "brightness(0.55) saturate(0.75)" };
 
 /* Le texte sort du côté opposé au geste, le suivant arrive de l'autre côté */
 const slide: Variants = {
@@ -124,11 +125,11 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
             );
           })}
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">Touchez un nom ou glissez la photo</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/35">Touchez un nom ou glissez la carte</p>
       </div>
 
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-24">
-        {/* ── Portraits empilés (on les fait glisser) ── */}
+        {/* ── Cartes empilées (on les fait glisser) ── */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -139,9 +140,9 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
           dragElastic={0.25}
           dragMomentum={false}
           onDragEnd={onDragEnd}
-          className="relative mx-auto w-full max-w-[420px] cursor-grab active:cursor-grabbing lg:ml-0 lg:max-w-[460px]"
+          className="relative w-[82%] max-w-[420px] cursor-grab sm:mx-auto sm:w-full active:cursor-grabbing lg:ml-0 lg:max-w-[460px]"
         >
-          <div className="relative aspect-square">
+          <div className="relative aspect-[4/5]">
             {team.map((t, j) => {
               const front = j === index;
               return (
@@ -156,34 +157,37 @@ export default function TeamSwitcher({ team }: { team: Twin[] }) {
                   animate={front ? FRONT : BACK}
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 20, mass: 0.9 }}
                 >
-                  <TwinPortrait twin={t} active={front} />
+                  <TwinCard
+                    twin={t}
+                    active={front}
+                    action={
+                      front && count > 1 ? (
+                        /* Flèche de la carte de devant : fait passer l'autre personne devant */
+                        <button
+                          type="button"
+                          onClick={() => step(1)}
+                          onPointerDown={(e) => e.stopPropagation()}
+                          aria-label={`Voir ${team[(j + 1) % count].name}`}
+                          title={`Voir ${team[(j + 1) % count].name}`}
+                          className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full text-[#04130a] transition-[scale,box-shadow] duration-300 ease-out hover:scale-105 hover:shadow-[0_0_26px_-4px_rgba(74,222,128,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-95"
+                          style={{ background: t.accent }}
+                        >
+                          <ArrowRight size={20} strokeWidth={2.4} aria-hidden />
+                        </button>
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px]"
+                          style={{ borderColor: t.accent, color: t.accent }}
+                        >
+                          <ArrowUpRight size={20} strokeWidth={2.2} />
+                        </span>
+                      )
+                    }
+                  />
                 </motion.div>
               );
             })}
-
-            {/* Bouton posé sur la photo de derrière : fait passer cette personne devant */}
-            {count > 1 && (
-              <button
-                type="button"
-                onClick={() => step(1)}
-                onPointerDown={(e) => e.stopPropagation()}
-                aria-label={`Voir ${team[(index + 1) % count].name}`}
-                title={`Voir ${team[(index + 1) % count].name}`}
-                className="group absolute right-1 top-[44%] z-[3] grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-transparent text-accent-strong ring-1 ring-accent/60 transition-[background-color,box-shadow,color] duration-300 ease-out hover:bg-accent/15 hover:text-white hover:shadow-[0_0_28px_-6px_rgba(34,197,94,0.85)] hover:ring-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-accent/25 lg:-right-[18%]"
-              >
-                {/* Second anneau, très fin, qui s'écarte au survol */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -inset-1.5 rounded-full border border-accent/20 transition-[scale,border-color] duration-300 ease-out group-hover:scale-110 group-hover:border-accent/40"
-                />
-                <ChevronRight
-                  size={22}
-                  strokeWidth={2.2}
-                  aria-hidden
-                  className="relative transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-active:translate-x-1"
-                />
-              </button>
-            )}
           </div>
         </motion.div>
 
