@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { SECTIONS } from "@/lib/site";
 
 const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
@@ -58,7 +58,9 @@ export default function SiteNav() {
   const reduce = useReducedMotion() ?? false;
   const enCours = useSectionEnCours();
   const [defile, setDefile] = useState(false);
-  const listeRef = useRef<HTMLUListElement>(null);
+  const [menu, setMenu] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const boutonRef = useRef<HTMLButtonElement>(null);
 
   const { scrollYProgress } = useScroll();
   const progression = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.4 });
@@ -71,18 +73,34 @@ export default function SiteNav() {
     return () => window.removeEventListener("scroll", surDefilement);
   }, []);
 
-  // Sur mobile, si la liste déborde, le lien en cours reste visible (défilement horizontal de la liste seule)
+  // Menu téléphone : se referme avec Échap (le focus revient au bouton), d'un toucher hors de la barre,
+  // ou quand l'écran devient assez large pour afficher les liens
   useEffect(() => {
-    const liste = listeRef.current;
-    const lien = enCours ? liste?.querySelector<HTMLElement>(`[data-section="${enCours}"]`) : null;
-    if (!liste || !lien || liste.scrollWidth <= liste.clientWidth) return;
-    const cible = lien.offsetLeft - (liste.clientWidth - lien.offsetWidth) / 2;
-    liste.scrollTo({ left: cible, behavior: reduce ? "auto" : "smooth" });
-  }, [enCours, reduce]);
+    if (!menu) return;
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      boutonRef.current?.focus();
+    };
+    const surToucher = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setMenu(false);
+    };
+    const large = window.matchMedia("(min-width: 1024px)");
+    const surLarge = () => large.matches && setMenu(false);
+    document.addEventListener("keydown", surTouche);
+    document.addEventListener("pointerdown", surToucher);
+    large.addEventListener("change", surLarge);
+    return () => {
+      document.removeEventListener("keydown", surTouche);
+      document.removeEventListener("pointerdown", surToucher);
+      large.removeEventListener("change", surLarge);
+    };
+  }, [menu]);
 
 
   return (
     <motion.nav
+      ref={navRef}
       aria-label="Sections du site"
       initial={reduce ? false : { opacity: 0, y: -16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -107,14 +125,13 @@ export default function SiteNav() {
             height={382}
             className="h-auto w-7 transition-transform duration-300 ease-out group-hover/logo:scale-110 sm:w-8"
           />
-          <span className="hidden font-[family-name:var(--font-display)] text-[17px] font-semibold tracking-[0.04em] text-white md:inline">
+          <span className="font-[family-name:var(--font-display)] text-[17px] font-semibold tracking-[0.04em] text-white">
             TWINSDEV
           </span>
         </a>
 
         <ul
-          ref={listeRef}
-          className="mx-auto flex min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-[479px]:[mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-12px),transparent)] sm:gap-2"
+          className="mx-auto hidden min-w-0 items-center gap-0.5 sm:gap-2 lg:flex"
         >
           {LIENS.map((s) => {
             const actif = enCours === s.id;
@@ -143,6 +160,63 @@ export default function SiteNav() {
             );
           })}
         </ul>
+
+        {/* Téléphone et tablette : bouton menu (trois traits qui deviennent une croix) */}
+        <button
+          ref={boutonRef}
+          type="button"
+          aria-expanded={menu}
+          aria-controls="menu-sections"
+          aria-label={menu ? "Fermer le menu" : "Ouvrir le menu"}
+          onClick={() => setMenu((m) => !m)}
+          className={`ml-auto grid h-11 w-11 place-items-center rounded-lg lg:hidden ${FOCUS}`}
+        >
+          <span aria-hidden className="relative block h-4 w-6">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className={`absolute left-0 h-[3px] w-6 rounded-full bg-accent transition-[transform,opacity,top] duration-300 motion-reduce:transition-none ${
+                  i === 0 ? (menu ? "top-[6.5px] rotate-45" : "top-0") : i === 1 ? (menu ? "top-[6.5px] opacity-0" : "top-[6.5px]") : menu ? "top-[6.5px] -rotate-45" : "top-[13px]"
+                }`}
+              />
+            ))}
+          </span>
+        </button>
+
+        {/* Menu déplié sous la barre */}
+        <AnimatePresence>
+          {menu && (
+            <motion.div
+              id="menu-sections"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: EXPO_OUT }}
+              className="absolute inset-x-3 top-full mt-2 rounded-2xl border border-white/10 bg-[#070b13]/95 p-2 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:inset-x-6 lg:hidden"
+            >
+              <ul className="grid grid-cols-2 gap-1">
+                {LIENS.map((s) => {
+                  const actif = enCours === s.id;
+                  return (
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        aria-current={actif ? "location" : undefined}
+                        onClick={() => setMenu(false)}
+                        className={`flex min-h-12 items-center gap-2.5 rounded-xl px-4 font-[family-name:var(--font-display)] text-[15px] font-semibold transition-colors ${FOCUS} ${
+                          actif ? "bg-accent/10 text-white" : "text-white/75 hover:bg-white/[0.05] hover:text-white"
+                        }`}
+                      >
+                        <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${actif ? "bg-accent shadow-[0_0_8px_rgba(74,222,128,0.9)]" : "bg-white/20"}`} />
+                        {s.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Progression de lecture de la page, au ras du bas de la barre */}
         <motion.span
