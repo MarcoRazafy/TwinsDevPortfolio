@@ -234,12 +234,12 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, onSuivant, s
         )}
       </div>
 
-      {/* ── Toutes les compétences, qui défilent toutes seules (pause au survol) ── */}
+      {/* ── Toutes les compétences, qui défilent sans fin, sur les deux cartes, sans jamais s'arrêter ni repartir de zéro ── */}
       <div className="defile-hote mx-6 mt-5 border-t border-white/10 py-4 sm:mx-8">
         <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           <ul
             aria-label={`Compétences de ${twin.name}`}
-            className={`flex w-max list-none ${active ? "defile" : ""}`}
+            className="defile flex w-max list-none"
             style={{ "--duree": `${Math.max(20, competences.length * 2.6)}s` } as CSSProperties}
           >
             {/* La liste est doublée pour boucler sans saut ; la copie est cachée aux lecteurs d'écran */}

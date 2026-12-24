@@ -132,7 +132,6 @@ body {
 /* Compétences des cartes Équipe : la liste (doublée) défile en boucle ; pause au survol */
 @keyframes defile { to { transform: translateX(-50%); } }
 .defile { animation: defile var(--duree, 40s) linear infinite; will-change: transform; }
-.defile-hote:hover .defile { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .defile { animation: none; }
   .defile-hote > div { overflow-x: auto; }
