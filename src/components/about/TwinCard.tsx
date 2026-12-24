@@ -1,29 +1,90 @@
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
+import { motion, useInView, useReducedMotion, type Transition } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Twin } from "@/lib/team";
 import { TECH, techColor, techLabel, type TechKey } from "@/lib/tech";
 
-/* Dessin au trait derrière la photo : une courbe avec ses poignées (design) ou des cubes (serveurs, conteneurs) */
-function Courbe() {
-  return (
-    <>
-      <path d="M60 320 C 70 190 170 95 300 90 C 340 89 385 120 400 160" />
-      <path d="M18 225 L 88 185 M300 90 L 362 58" />
-      <rect x="82" y="179" width="12" height="12" />
-      <rect x="294" y="84" width="12" height="12" />
-      <circle cx="18" cy="225" r="5" className="fill-current" />
-      <circle cx="362" cy="58" r="5" className="fill-current" />
-    </>
-  );
-}
+/* Dessin au trait derrière la photo : une courbe avec ses poignées (design) ou des cubes (serveurs, conteneurs).
+   Sur la carte de devant, il se dessine, flotte doucement et un éclat lumineux le parcourt. */
+const COURBE = "M60 320 C 70 190 170 95 300 90 C 340 89 385 120 400 160";
 const cube = (x: number, y: number, s: number) => {
   const w = s * 0.866;
   const h = s / 2;
   return `M${x} ${y - s} L${x + w} ${y - h} L${x} ${y} L${x - w} ${y - h} Z M${x - w} ${y - h} V${y - h + s} L${x} ${y + s} L${x + w} ${y - h + s} V${y - h} M${x} ${y} V${y + s}`;
 };
-function Cubes() {
-  return <path d={`${cube(330, 80, 70)} ${cube(70, 200, 55)} ${cube(265, 205, 45)}`} />;
+const CUBES: [number, number, number][] = [
+  [330, 80, 70],
+  [70, 200, 55],
+  [265, 205, 45],
+];
+
+/** Flottement lent et infini, décalé pour chaque élément. */
+const flotte = (anime: boolean, delai: number, ampleur = 7) => ({
+  animate: anime ? { y: [0, -ampleur, 0] } : { y: 0 },
+  transition: (anime
+    ? { duration: 6 + delai, repeat: Infinity, ease: "easeInOut", delay: delai }
+    : { duration: 0.6 }) as Transition,
+});
+/** Poignée de courbe qui pivote lentement autour de son point d'ancrage (le petit carré). */
+const pivote = (anime: boolean, cx: number, cy: number, angle: number, delai: number) => ({
+  style: { transformOrigin: `${cx}px ${cy}px`, transformBox: "view-box" as const },
+  animate: anime ? { rotate: [0, angle, 0] } : { rotate: 0 },
+  transition: (anime
+    ? { duration: 5 + delai, repeat: Infinity, ease: "easeInOut", delay: delai }
+    : { duration: 0.6 }) as Transition,
+});
+/** Le trait se dessine quand la carte arrive (déjà dessiné si le visiteur réduit les animations). */
+const trace = (fige: boolean, delai = 0) => ({
+  initial: fige ? false : { pathLength: 0 },
+  animate: { pathLength: 1 },
+  transition: { duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: delai } as Transition,
+});
+/** Éclat lumineux qui court le long du trait. */
+function Eclat({ d, anime, duree }: { d: string; anime: boolean; duree: number }) {
+  if (!anime) return null;
+  return (
+    <motion.path
+      d={d}
+      className="stroke-[3]"
+      style={{ filter: "drop-shadow(0 0 4px currentColor)" }}
+      initial={{ pathLength: 0.1, pathOffset: 0, opacity: 0 }}
+      animate={{ pathOffset: [0, 0.9], opacity: [0, 1, 1, 0] }}
+      transition={{ duration: duree, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.8 }}
+    />
+  );
+}
+
+function Courbe({ anime, fige }: { anime: boolean; fige: boolean }) {
+  return (
+    <>
+      <motion.path d={COURBE} {...trace(fige)} />
+      <Eclat d={COURBE} anime={anime} duree={4.5} />
+      {/* Poignées de la courbe : elles pivotent comme si on les ajustait */}
+      <motion.g {...pivote(anime, 88, 185, -10, 0)}>
+        <path d="M18 225 L 88 185" />
+        <rect x="82" y="179" width="12" height="12" />
+        <circle cx="18" cy="225" r="5" className="fill-current" />
+      </motion.g>
+      <motion.g {...pivote(anime, 300, 90, 12, 1.5)}>
+        <path d="M300 90 L 362 58" />
+        <rect x="294" y="84" width="12" height="12" />
+        <circle cx="362" cy="58" r="5" className="fill-current" />
+      </motion.g>
+    </>
+  );
+}
+function Cubes({ anime, fige }: { anime: boolean; fige: boolean }) {
+  return (
+    <>
+      {CUBES.map(([x, y, s], i) => (
+        <motion.g key={i} {...flotte(anime, i * 1.2, 6 + i * 2)}>
+          <motion.path d={cube(x, y, s)} {...trace(fige, i * 0.2)} />
+          <Eclat d={cube(x, y, s)} anime={anime} duree={5 + i} />
+        </motion.g>
+      ))}
+    </>
+  );
 }
 
 type Props = {
@@ -50,6 +111,10 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, onSuivant, s
   const resume = twin.bio[0];
   const aDetails = Boolean(twin.tagline || resume || twin.does.length);
   const idDetails = `presentation-${twin.slug}`;
+  const fond = useRef<SVGSVGElement>(null);
+  const aLEcran = useInView(fond);
+  const reduce = useReducedMotion() ?? false;
+  const anime = active && aLEcran && !reduce;
 
   return (
     <div
@@ -62,13 +127,14 @@ export function TwinCard({ twin, active, ouvert = false, onBascule, onSuivant, s
         style={{ background: `radial-gradient(75% 85% at 50% 40%, ${twin.accent}4d, #06100d 78%)` }}
       >
         <svg
+          ref={fond}
           aria-hidden
           viewBox="0 0 400 300"
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0 h-full w-full fill-none stroke-current stroke-[1.4]"
           style={{ color: twin.accent, opacity: 0.75 }}
         >
-          {twin.slug === "loic" ? <Cubes /> : <Courbe />}
+          {twin.slug === "loic" ? <Cubes anime={anime} fige={reduce} /> : <Courbe anime={anime} fige={reduce} />}
         </svg>
         <Image
           src={twin.image.src}
