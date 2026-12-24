@@ -132,7 +132,11 @@ body {
 /* Compétences des cartes Équipe : la liste (doublée) défile en boucle ; pause au survol */
 @keyframes defile { to { transform: translateX(-50%); } }
 .defile { animation: defile var(--duree, 40s) linear infinite; will-change: transform; }
+/* Curseur de terminal qui clignote : le cache est visible la moitié du temps */
+@keyframes clignote { 50% { opacity: 0; } }
+.clignote { animation: clignote 1.06s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) {
   .defile { animation: none; }
+  .clignote { animation: none; opacity: 0; }
   .defile-hote > div { overflow-x: auto; }
 }

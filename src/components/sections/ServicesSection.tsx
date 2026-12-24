@@ -8,6 +8,7 @@ import {
   useScroll,
   useTransform,
   type MotionValue,
+  type TargetAndTransition,
   type Variants,
 } from "motion/react";
 import Image from "next/image";
@@ -51,18 +52,87 @@ const PLACE = [
   "lg:col-start-3 lg:row-start-7 lg:row-span-4",
 ];
 
+/* Animation propre à chaque photo, jouée seulement quand elle est à l'écran */
+const VIES: Record<string, { mouvement: TargetAndTransition; duree: number; origine?: string } | undefined> = {
+  // Téléphones posés en l'air : ils flottent et se balancent en 3D
+  applications: {
+    mouvement: { y: [0, -12, 0, 8, 0], rotate: [0, 0.9, 0, -0.9, 0], rotateY: [0, 7, 0, -7, 0], rotateX: [0, -4, 0, 4, 0] },
+    duree: 11,
+  },
+  // Ordinateur : on s'approche lentement de l'écran, puis on recule
+  "sites-web": { mouvement: { scale: [1, 1.08, 1] }, duree: 12, origine: "50% 38%" },
+  // Deux ordinateurs : ils pivotent doucement, comme sur un plateau tournant
+  plateformes: { mouvement: { rotateY: [-6, 6, -6], y: [0, -6, 0] }, duree: 14 },
+  // Capture du site : elle défile lentement de haut en bas, comme si on parcourait la page
+  hebergement: { mouvement: { y: ["4%", "-4%", "4%"] }, duree: 16 },
+};
+const REPOS: TargetAndTransition = { y: 0, rotate: 0, rotateX: 0, rotateY: 0, scale: 1 };
+
+/* Curseur du terminal (photo serveurs-vps.webp, 730 × 700 px) : position et taille en pourcentage de l'image */
+const TERMINAL = { largeur: 730, hauteur: 700, curseur: { left: "32.4%", top: "64.3%", width: "1.2%", height: "2.3%" } };
+
+/**
+ * Visuel d'un service. Chaque photo vit à sa façon (VIES). Le terminal des serveurs reste immobile : seul son
+ * curseur clignote. Rien ne bouge si le visiteur réduit les animations.
+ */
+function PhotoVivante({ slug, reduce }: { slug: string; reduce: boolean }) {
+  const cadre = useRef<HTMLDivElement>(null);
+  const aLEcran = useInView(cadre);
+  const vie = VIES[slug];
+  const image = (
+    <Image
+      src={`/services/${slug}.webp`}
+      alt=""
+      fill
+      unoptimized
+      sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+      className="object-cover"
+    />
+  );
+
+  if (slug === "serveurs-vps") {
+    return (
+      <div ref={cadre} className="relative min-h-[220px] flex-1 overflow-hidden [container-type:size] lg:min-h-0">
+        {/* Boîte aux proportions de l'image, qui couvre le cadre : le curseur se place en % de l'image */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            width: `max(100cqw, 100cqh * ${TERMINAL.largeur} / ${TERMINAL.hauteur})`,
+            aspectRatio: `${TERMINAL.largeur} / ${TERMINAL.hauteur}`,
+          }}
+        >
+          {image}
+          {/* Un carré noir recouvre le curseur une demi-seconde sur deux : il clignote */}
+          <span aria-hidden className="clignote absolute bg-black" style={TERMINAL.curseur} />
+        </div>
+      </div>
+    );
+  }
+
+  const anime = Boolean(vie) && aLEcran && !reduce;
+  return (
+    <div ref={cadre} className="relative min-h-[220px] flex-1 overflow-hidden [perspective:900px] lg:min-h-0">
+      {/* Un peu plus grande que son cadre, pour bouger sans montrer de bord vide */}
+      <motion.div
+        className="absolute -inset-[8%]"
+        style={{ transformOrigin: vie?.origine }}
+        animate={anime && vie ? vie.mouvement : REPOS}
+        transition={anime && vie ? { duration: vie.duree, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
+      >
+        {image}
+      </motion.div>
+    </div>
+  );
+}
+
 /**
  * Carte d'un service dans la grille bento : visuel du service, nom dans un bandeau en bas. Au survol, au focus
  * clavier ou d'un toucher (un second la referme), un voile flouté monte avec le nom, la description et ce qui
  * est inclus, marqué d'une barre aux couleurs du service.
- * La photo vit comme une scène posée en l'air : quand elle est à l'écran, elle flotte et se balance lentement
- * en 3D, chaque carte à son rythme.
+ * La photo a sa propre animation, selon ce qu'elle montre (voir PhotoVivante).
  */
 function ServiceCard({ service, index, reduce }: { service: Service; index: number; reduce: boolean }) {
   const [ouvert, setOuvert] = useState(false);
-  const cadre = useRef<HTMLDivElement>(null);
-  const flotte = useInView(cadre) && !reduce;
-  const rythme = 9 + index * 0.9;
   const voir = "group-hover:opacity-100 group-focus-within:opacity-100 group-data-[ouvert=true]:opacity-100";
 
   return (
@@ -76,29 +146,7 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       onMouseLeave={() => setOuvert(false)}
       className={`group relative flex min-h-[300px] w-[84%] shrink-0 snap-center flex-col sm:w-auto overflow-hidden rounded-[22px] bg-[#0d1117] ring-1 ring-inset ring-white/[0.07] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-28px_rgba(34,197,94,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-0 ${PLACE[index] ?? ""}`}
     >
-      <div ref={cadre} className="relative min-h-[220px] flex-1 overflow-hidden [perspective:900px] lg:min-h-0">
-        {/* Un peu plus grande que son cadre, pour flotter et se balancer sans montrer de bord vide */}
-        <motion.div
-          className="absolute -inset-[8%]"
-          animate={flotte ? { rotateY: [0, 7, 0, -7, 0], rotateX: [0, -4, 0, 4, 0] } : { rotateY: 0, rotateX: 0 }}
-          transition={flotte ? { duration: rythme * 1.3, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
-        >
-          <motion.div
-            className="absolute inset-0"
-            animate={flotte ? { y: [0, -12, 0, 8, 0], rotate: [0, 0.9, 0, -0.9, 0] } : { y: 0, rotate: 0 }}
-            transition={flotte ? { duration: rythme, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
-          >
-            <Image
-              src={`/services/${service.slug}.webp`}
-              alt=""
-              fill
-              unoptimized
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </motion.div>
-      </div>
+      <PhotoVivante slug={service.slug} reduce={reduce} />
       <h3 className="relative bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-accent/[0.08] px-5 py-4 text-center font-[family-name:var(--font-display)] text-[1.15rem] font-semibold tracking-[-0.01em] text-white">
         {service.title}
       </h3>
