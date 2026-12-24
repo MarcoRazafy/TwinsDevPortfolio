@@ -306,7 +306,7 @@ function GroupeCarte({
 
 /**
  * « Nos spécialités » : les cartes s'empilent au défilement, chacune glissant par-dessus la précédente.
- * Grand écran : trois cartes de trois spécialités. Téléphone et tablette : neuf cartes, une par une.
+ * Grand écran : les spécialités par cartes de trois. Téléphone et tablette : une carte par spécialité.
  */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
   const grand = useSyncExternalStore(suivreEcran, () => window.matchMedia(ECRAN_GROUPES).matches, () => false);

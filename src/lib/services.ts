@@ -1,11 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  AppWindow,
+  Bot,
   Boxes,
   Building2,
   CreditCard,
   Globe,
   Layers,
   MonitorSmartphone,
+  PenTool,
   Search,
   Server,
   ShieldCheck,
@@ -145,6 +148,27 @@ export const SPECIALTIES: Specialty[] = [
     text: "Appels audio et vidéo, partage d'écran et messages en direct dans le navigateur, sans rien installer.",
     definition:
       "WebRTC est une technologie qui permet de passer des appels audio et vidéo directement dans le navigateur, sans rien installer. Nous l'utilisons pour les visios, le partage d'écran et la messagerie en direct.",
+  },
+  {
+    icon: PenTool,
+    title: "UI/UX Design",
+    text: "Maquettes et parcours pensés pour vos visiteurs, avant d'écrire la moindre ligne de code.",
+    definition:
+      "L'UX, c'est le parcours de vos visiteurs : ce qu'ils cherchent et comment ils y arrivent. L'UI, c'est l'apparence de chaque écran. Nous dessinons les maquettes sur Figma et les validons avec vous avant de développer.",
+  },
+  {
+    icon: AppWindow,
+    title: "PWA",
+    text: "Votre site s'installe sur le téléphone comme une application et fonctionne même hors connexion.",
+    definition:
+      "Une PWA (application web progressive) est un site qui s'installe sur l'écran d'accueil comme une vraie application. Elle s'ouvre en plein écran, se charge vite, envoie des notifications et reste utilisable sans connexion.",
+  },
+  {
+    icon: Bot,
+    title: "Intégration IA",
+    text: "Un assistant, un chatbot ou une génération de texte branchés sur vos propres données.",
+    definition:
+      "L'intégration IA ajoute l'intelligence artificielle à votre site ou à vos outils : un assistant qui répond à vos clients, un résumé automatique, une aide à la rédaction. Nous la connectons à vos propres contenus pour des réponses justes.",
   },
 ];
 
