@@ -151,10 +151,10 @@ export const SPECIALTIES: Specialty[] = [
   },
   {
     icon: PenTool,
-    title: "UI/UX Design",
-    text: "Maquettes et parcours pensés pour vos visiteurs, avant d'écrire la moindre ligne de code.",
+    title: "Web design",
+    text: "L'apparence de votre site : maquettes, couleurs, typographies et parcours pensés pour vos visiteurs.",
     definition:
-      "L'UX, c'est le parcours de vos visiteurs : ce qu'ils cherchent et comment ils y arrivent. L'UI, c'est l'apparence de chaque écran. Nous dessinons les maquettes sur Figma et les validons avec vous avant de développer.",
+      "Le web design, c'est la conception visuelle de votre site : la mise en page, les couleurs, les typographies et le parcours de vos visiteurs. Nous dessinons les maquettes sur Figma et les validons avec vous avant de développer.",
   },
   {
     icon: AppWindow,
