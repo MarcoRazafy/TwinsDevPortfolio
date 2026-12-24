@@ -66,8 +66,9 @@ export default function ProjectSteps({ reduce, entete }: { reduce: boolean; ente
     return () => clearTimeout(t);
   }, [actif, mode, reduce, visible]);
 
-  /** Téléphone : un glissement franc (distance ou vitesse) change d'une seule étape. */
+  /** Téléphone : un glissement horizontal franc (distance ou vitesse) change d'une seule étape. */
   const glisser = (_: unknown, { offset, velocity }: PanInfo) => {
+    if (Math.abs(offset.y) > Math.abs(offset.x)) return;
     const sens = offset.x < -50 || velocity.x < -400 ? 1 : offset.x > 50 || velocity.x > 400 ? -1 : 0;
     if (sens) setActif((i) => Math.min(STEPS.length - 1, Math.max(0, i + sens)));
   };
@@ -100,10 +101,9 @@ export default function ProjectSteps({ reduce, entete }: { reduce: boolean; ente
           {entete}
           <motion.div
             ref={zone}
-            drag={telephone && !reduce ? "x" : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.25}
-            onDragEnd={glisser}
+            /* Le geste est seulement détecté : le bloc ne bouge pas, seule l'étape change ; le défilement vertical reste libre */
+            onPanEnd={telephone ? glisser : undefined}
+            style={telephone ? { touchAction: "pan-y" } : undefined}
             className={`grid items-center lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 ${telephone ? "gap-4" : "gap-8"}`}
           >
             {telephone ? (
