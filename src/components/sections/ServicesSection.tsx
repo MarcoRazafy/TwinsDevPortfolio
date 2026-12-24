@@ -169,47 +169,57 @@ function SpecialtyCell({ item, index, reduce }: { item: Specialty; index: number
   );
 }
 
-/** Grand écran assez haut : les groupes de spécialités s'empilent au défilement. */
-const ECRAN_PILE = "(min-width: 1024px) and (min-height: 640px)";
-const suivrePile = (cb: () => void) => {
-  const m = window.matchMedia(ECRAN_PILE);
+/** Grand écran assez haut : les spécialités s'empilent par groupes de trois ; ailleurs, une par une. */
+const ECRAN_GROUPES = "(min-width: 1024px) and (min-height: 640px)";
+const suivreEcran = (cb: () => void) => {
+  const m = window.matchMedia(ECRAN_GROUPES);
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-/** Les spécialités par groupes de trois : une carte par groupe. */
-const GROUPES = Array.from({ length: Math.ceil(SPECIALTIES.length / 3) }, (_, g) => SPECIALTIES.slice(g * 3, g * 3 + 3));
+const enGroupes = (taille: number) =>
+  Array.from({ length: Math.ceil(SPECIALTIES.length / taille) }, (_, g) => SPECIALTIES.slice(g * taille, g * taille + taille));
+const PAR_TROIS = enGroupes(3);
+const UNE_PAR_UNE = enGroupes(1);
+
+/** Réglages de la pile : décalage entre cartes, recul par carte posée dessus, place pour défiler entre deux. */
+const PILE_GRAND = { haut: 96, pas: 18, recul: 0.05, ombre: 0.25, espace: "h-[28vh]" };
+const PILE_TELEPHONE = { haut: 80, pas: 10, recul: 0.03, ombre: 0.12, espace: "h-[18vh]" };
 
 /**
- * Une carte de trois spécialités. En pile (grand écran), elle reste collée en haut, un peu plus bas que la
- * précédente ; quand les suivantes passent par-dessus, elle rétrécit et s'assombrit légèrement.
+ * Une carte de spécialités (trois sur grand écran, une sur téléphone). Elle reste collée en haut, un peu plus bas
+ * que la précédente ; quand les suivantes passent par-dessus, elle rétrécit et s'assombrit légèrement.
  */
 function GroupeCarte({
   groupe,
   g,
+  total,
+  debut,
   progres,
-  pile,
+  reglages,
   reduce,
 }: {
   groupe: Specialty[];
   g: number;
+  total: number;
+  debut: number;
   progres: MotionValue<number>;
-  pile: boolean;
+  reglages: typeof PILE_GRAND;
   reduce: boolean;
 }) {
-  const reste = GROUPES.length - 1 - g;
-  const echelle = useTransform(progres, [g / GROUPES.length, 1], [1, 1 - reste * 0.05]);
-  const ombre = useTransform(progres, [g / GROUPES.length, 1], [0, reste * 0.25]);
-  const anime = pile && !reduce && reste > 0;
+  const reste = total - 1 - g;
+  const echelle = useTransform(progres, [g / total, 1], [1, 1 - reste * reglages.recul]);
+  const ombre = useTransform(progres, [g / total, 1], [0, reste * reglages.ombre]);
+  const anime = !reduce && reste > 0;
 
   return (
-    <div className={pile ? "sticky" : ""} style={pile ? { top: 96 + g * 18 } : undefined}>
+    <div className="sticky" style={{ top: reglages.haut + g * reglages.pas }}>
       <motion.div
         style={anime ? { scale: echelle, transformOrigin: "50% 0%" } : undefined}
         className="relative overflow-hidden rounded-[20px] border border-white/10 bg-white/10 shadow-[0_-18px_40px_-20px_rgba(0,0,0,0.9)]"
       >
-        <ul className="grid grid-cols-1 gap-px md:grid-cols-3">
+        <ul className={`grid grid-cols-1 gap-px ${groupe.length > 1 ? "md:grid-cols-3" : ""}`}>
           {groupe.map((s, i) => (
-            <SpecialtyCell key={s.title} item={s} index={g * 3 + i} reduce={reduce} />
+            <SpecialtyCell key={s.title} item={s} index={debut + i} reduce={reduce} />
           ))}
         </ul>
         {anime && (
@@ -221,22 +231,32 @@ function GroupeCarte({
 }
 
 /**
- * « Nos spécialités » : trois cartes de trois spécialités. Sur grand écran, elles s'empilent au défilement,
- * chacune glissant par-dessus la précédente ; ailleurs, elles se suivent simplement.
+ * « Nos spécialités » : les cartes s'empilent au défilement, chacune glissant par-dessus la précédente.
+ * Grand écran : trois cartes de trois spécialités. Téléphone et tablette : neuf cartes, une par une.
  */
 function SpecialtiesPanel({ reduce }: { reduce: boolean }) {
-  const pile = useSyncExternalStore(suivrePile, () => window.matchMedia(ECRAN_PILE).matches, () => false);
+  const grand = useSyncExternalStore(suivreEcran, () => window.matchMedia(ECRAN_GROUPES).matches, () => false);
+  const groupes = grand ? PAR_TROIS : UNE_PAR_UNE;
+  const reglages = grand ? PILE_GRAND : PILE_TELEPHONE;
   const zone = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: zone, offset: ["start start", "end end"] });
 
   return (
     <div>
       <Kicker index="02">Nos spécialités</Kicker>
-      <div ref={zone} className="flex flex-col gap-4 lg:gap-0">
-        {GROUPES.map((groupe, g) => (
-          <Fragment key={g}>
-            {g > 0 && pile && <div aria-hidden className="h-[28vh]" />}
-            <GroupeCarte groupe={groupe} g={g} progres={scrollYProgress} pile={pile} reduce={reduce} />
+      <div ref={zone} className="flex flex-col">
+        {groupes.map((groupe, g) => (
+          <Fragment key={`${groupes.length}-${g}`}>
+            {g > 0 && <div aria-hidden className={reglages.espace} />}
+            <GroupeCarte
+              groupe={groupe}
+              g={g}
+              total={groupes.length}
+              debut={g * groupes[0].length}
+              progres={scrollYProgress}
+              reglages={reglages}
+              reduce={reduce}
+            />
           </Fragment>
         ))}
       </div>
