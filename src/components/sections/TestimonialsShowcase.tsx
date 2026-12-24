@@ -8,8 +8,8 @@ import { initials, type Testimonial } from "@/lib/testimonials";
 
 /** Hauteur de défilement (en hauteur d'écran) consacrée à chaque avis pendant que le paquet reste épinglé. */
 const PAR_AVIS = 0.55;
-/** Écran assez large et assez haut pour garder le paquet à l'écran pendant le défilement (sinon : carrousel). */
-const ECRAN_EPINGLE = "(min-width: 768px) and (min-height: 600px)";
+/** Écran assez haut pour garder le paquet à l'écran pendant le défilement (sinon, téléphone couché : carrousel). */
+const ECRAN_EPINGLE = "(min-height: 500px)";
 const suivreEcran = (cb: () => void) => {
   const m = window.matchMedia(ECRAN_EPINGLE);
   m.addEventListener("change", cb);
@@ -19,14 +19,14 @@ const suivreEcran = (cb: () => void) => {
 /**
  * Les avis en paquet de cartes inclinées. Le paquet reste épinglé à l'écran ; au défilement, la carte du dessus
  * s'envole vers le haut et dévoile la suivante, qui se redresse. Après le dernier avis, la page reprend.
- * Téléphone (ou écran trop bas) : carrousel qu'on fait glisser à gauche et à droite.
+ * Même animation sur téléphone ; seul un écran trop bas (téléphone couché) garde le carrousel à faire glisser.
  */
 export default function TestimonialsShowcase({ testimonials }: { testimonials: Testimonial[] }) {
   const epingle = useSyncExternalStore(suivreEcran, () => window.matchMedia(ECRAN_EPINGLE).matches, () => false);
   return epingle ? <PaquetAvis testimonials={testimonials} /> : <CarrouselAvis testimonials={testimonials} />;
 }
 
-/** Grand écran : le paquet épinglé (suivi du défilement monté seulement quand le paquet est affiché). */
+/** Le paquet épinglé (suivi du défilement monté seulement quand le paquet est affiché). */
 function PaquetAvis({ testimonials }: { testimonials: Testimonial[] }) {
   const reduce = useReducedMotion() ?? false;
   const piste = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ function PaquetAvis({ testimonials }: { testimonials: Testimonial[] }) {
       <div className="sticky top-[72px] flex h-[calc(100vh-72px)] items-center justify-center">
         <motion.div
           style={reduce ? undefined : { rotate: penche }}
-          className="grid w-[min(88vw,380px)] [grid-template-areas:'pile'] *:[grid-area:pile]"
+          className="grid w-[min(82vw,380px)] md:w-[min(88vw,380px)] [grid-template-areas:'pile'] *:[grid-area:pile]"
         >
           {testimonials.map((t, i) => (
             <CartePaquet key={t.id} t={t} i={i} n={n} progres={scrollYProgress} reduce={reduce} />
@@ -53,7 +53,7 @@ function PaquetAvis({ testimonials }: { testimonials: Testimonial[] }) {
 }
 
 /**
- * Téléphone : les avis côte à côte, qu'on fait glisser à gauche ou à droite (une carte à la fois, calée au centre).
+ * Écran trop bas : les avis côte à côte, qu'on fait glisser à gauche ou à droite (une carte à la fois, calée au centre).
  * Les points en dessous montrent l'avis affiché et permettent d'en choisir un.
  */
 function CarrouselAvis({ testimonials }: { testimonials: Testimonial[] }) {
@@ -151,7 +151,7 @@ function CartePaquet({
 /** La carte : logo TwinsDev, avis, puis l'entreprise et la personne qui le donne. */
 function CarteAvis({ t }: { t: Testimonial }) {
   return (
-    <figure className="flex h-full min-h-[420px] flex-col items-center rounded-[22px] border border-accent/40 bg-[#07090d] px-7 py-8 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.95),0_0_40px_-24px_rgba(34,197,94,0.6)]">
+    <figure className="flex h-full min-h-[360px] flex-col items-center rounded-[22px] border border-accent/40 bg-[#07090d] px-5 py-6 sm:min-h-[420px] sm:px-7 sm:py-8 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.95),0_0_40px_-24px_rgba(34,197,94,0.6)]">
       <Image
         src="/brand/twinsdev-mark-v3.webp"
         alt=""
@@ -159,7 +159,7 @@ function CarteAvis({ t }: { t: Testimonial }) {
         height={382}
         className="h-9 w-auto drop-shadow-[0_0_18px_rgba(34,197,94,0.45)]"
       />
-      <blockquote className="my-auto py-6 text-[16.5px] leading-relaxed text-white/90 text-pretty">{t.quote}</blockquote>
+      <blockquote className="my-auto py-5 text-[15px] sm:py-6 sm:text-[16.5px] leading-relaxed text-white/90 text-pretty">{t.quote}</blockquote>
       <figcaption className="flex items-center gap-3 text-left">
         <Logo item={t} />
         <span className="min-w-0">
