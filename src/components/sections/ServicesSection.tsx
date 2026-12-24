@@ -1,7 +1,15 @@
 "use client";
 
 import { Fragment, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue, type Variants } from "motion/react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
 import Image from "next/image";
 import { SERVICES, SPECIALTIES, type Service, type Specialty } from "@/lib/services";
 import ProjectSteps from "./ProjectSteps";
@@ -20,16 +28,6 @@ const cardIn: Variants = {
     y: 0,
     scale: 1,
     transition: { type: "spring", stiffness: 90, damping: 16, delay: (i % 3) * 0.1 + Math.floor(i / 3) * 0.06 },
-  }),
-};
-
-/* La photo d'une carte : rideau qui s'ouvre de bas en haut et léger dézoom, suivant l'arrivée de la carte */
-const photoIn: Variants = {
-  hidden: { clipPath: "inset(100% 0% 0% 0%)", scale: 1.25 },
-  show: (i: number) => ({
-    clipPath: "inset(0% 0% 0% 0%)",
-    scale: 1,
-    transition: { duration: 1.3, ease: EXPO_OUT, delay: 0.15 + (i % 3) * 0.1 },
   }),
 };
 
@@ -57,14 +55,14 @@ const PLACE = [
  * Carte d'un service dans la grille bento : visuel du service, nom dans un bandeau en bas. Au survol, au focus
  * clavier ou d'un toucher (un second la referme), un voile flouté monte avec le nom, la description et ce qui
  * est inclus, marqué d'une barre aux couleurs du service.
- * La photo : à l'arrivée, un rideau s'ouvre de bas en haut pendant qu'elle se dézoome ; au défilement, elle glisse
- * un peu moins vite que la carte (profondeur) ; au survol, elle zoome doucement et un reflet la traverse.
+ * La photo vit comme une scène posée en l'air : quand elle est à l'écran, elle flotte et se balance lentement
+ * en 3D, chaque carte à son rythme.
  */
 function ServiceCard({ service, index, reduce }: { service: Service; index: number; reduce: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const cadre = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: cadre, offset: ["start end", "end start"] });
-  const profondeur = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const flotte = useInView(cadre) && !reduce;
+  const rythme = 9 + index * 0.9;
   const voir = "group-hover:opacity-100 group-focus-within:opacity-100 group-data-[ouvert=true]:opacity-100";
 
   return (
@@ -78,13 +76,17 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
       onMouseLeave={() => setOuvert(false)}
       className={`group relative flex min-h-[300px] w-[84%] shrink-0 snap-center flex-col sm:w-auto overflow-hidden rounded-[22px] bg-[#0d1117] ring-1 ring-inset ring-white/[0.07] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-28px_rgba(34,197,94,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-0 ${PLACE[index] ?? ""}`}
     >
-      <div ref={cadre} className="relative min-h-[220px] flex-1 overflow-hidden lg:min-h-0">
-        {/* Plus haute que son cadre, pour glisser au défilement sans laisser de bord vide */}
-        <motion.div className="absolute inset-x-0 -inset-y-[7%]" style={reduce ? undefined : { y: profondeur }}>
+      <div ref={cadre} className="relative min-h-[220px] flex-1 overflow-hidden [perspective:900px] lg:min-h-0">
+        {/* Un peu plus grande que son cadre, pour flotter et se balancer sans montrer de bord vide */}
+        <motion.div
+          className="absolute -inset-[8%]"
+          animate={flotte ? { rotateY: [0, 7, 0, -7, 0], rotateX: [0, -4, 0, 4, 0] } : { rotateY: 0, rotateX: 0 }}
+          transition={flotte ? { duration: rythme * 1.3, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
+        >
           <motion.div
             className="absolute inset-0"
-            variants={photoIn}
-            custom={index}
+            animate={flotte ? { y: [0, -12, 0, 8, 0], rotate: [0, 0.9, 0, -0.9, 0] } : { y: 0, rotate: 0 }}
+            transition={flotte ? { duration: rythme, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
           >
             <Image
               src={`/services/${service.slug}.webp`}
@@ -92,15 +94,10 @@ function ServiceCard({ service, index, reduce }: { service: Service; index: numb
               fill
               unoptimized
               sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07] motion-reduce:transition-none"
+              className="object-cover"
             />
           </motion.div>
         </motion.div>
-        {/* Reflet qui traverse la photo au survol */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-[transform,opacity] duration-[1100ms] ease-out group-hover:translate-x-[320%] group-hover:opacity-100 motion-reduce:hidden"
-        />
       </div>
       <h3 className="relative bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-accent/[0.08] px-5 py-4 text-center font-[family-name:var(--font-display)] text-[1.15rem] font-semibold tracking-[-0.01em] text-white">
         {service.title}
