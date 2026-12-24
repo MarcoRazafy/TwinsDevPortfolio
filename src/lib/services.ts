@@ -154,7 +154,7 @@ export const SPECIALTIES: Specialty[] = [
     title: "Web design",
     text: "L'apparence de votre site : maquettes, couleurs, typographies et parcours pensés pour vos visiteurs.",
     definition:
-      "Le web design, c'est la conception visuelle de votre site : la mise en page, les couleurs, les typographies et le parcours de vos visiteurs. Nous dessinons les maquettes sur Figma et les validons avec vous avant de développer.",
+      "Le web design, c'est la conception visuelle de votre site : la mise en page, les couleurs, les typographies et le parcours de vos visiteurs. Nous concevons les maquettes et les validons avec vous avant de développer.",
   },
   {
     icon: AppWindow,
