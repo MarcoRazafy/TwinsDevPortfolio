@@ -5,9 +5,11 @@ import "server-only";
  * Google Gemini, OpenRouter… parlent tous ce format). Aucune dépendance.
  *
  * Configuration (.env.local) — les trois ensemble pour changer de fournisseur :
- *   AI_BASE_URL  adresse de l'API, version comprise (ex. https://api.groq.com/openai/v1)
- *   AI_MODEL     nom du modèle chez ce fournisseur
+ *   AI_BASE_URL  adresse de l'API, version comprise
+ *                (Google Gemini : https://generativelanguage.googleapis.com/v1beta/openai)
+ *   AI_MODEL     nom du modèle chez ce fournisseur (ex. gemini-3.5-flash-lite)
  *   AI_API_KEY   clé du fournisseur
+ *   AI_FALLBACK_MODELS  facultatif : modèles de secours, séparés par des virgules
  * Sans AI_*, les anciennes variables MISTRAL_API_KEY / MISTRAL_MODEL / MISTRAL_BASE_URL restent prises en compte.
  */
 
@@ -23,7 +25,7 @@ const endpoint = () => {
   return `${base.replace(/\/$/, "")}/chat/completions`;
 };
 const model = () => process.env.AI_MODEL || process.env.MISTRAL_MODEL || "mistral-small-latest";
-/** Modèles de secours (séparés par des virgules), essayés si le modèle principal refuse (limite, offre). */
+/** Modèles de secours (séparés par des virgules), essayés si le modèle principal refuse ou est saturé. */
 const fallbackModels = () =>
   (process.env.AI_FALLBACK_MODELS || process.env.MISTRAL_FALLBACK_MODELS || "")
     .split(",")
@@ -55,7 +57,8 @@ export async function streamChat(
   const key = apiKey();
   if (!key) throw new AiError("Clé d'API absente", 503);
 
-  // Modèle principal, puis les modèles de secours si le fournisseur refuse (limite atteinte, modèle hors offre)
+  // Modèle principal, puis les modèles de secours si le fournisseur refuse (limite atteinte, modèle hors offre ou
+  // retiré) ou s'il est momentanément saturé (Gemini répond alors 503 « high demand »)
   const models = [model(), ...fallbackModels()];
   let lastError = new AiError("Le service de réponse est indisponible", 502);
   for (const [i, name] of models.entries()) {
@@ -80,20 +83,22 @@ export async function streamChat(
 
     const detail = await upstream.text().catch(() => "");
     console.error(`[ai-chat] ${name} : ${upstream.status} ${detail.slice(0, 300)}`);
-    if (upstream.status === 401) throw new AiError("Clé d'API refusée", 503);
+    // Clé refusée : 401 chez la plupart des fournisseurs, 400 « API key not valid » chez Gemini
+    if (upstream.status === 401 || (upstream.status === 400 && /api[ _]?key/i.test(detail)))
+      throw new AiError("Clé d'API refusée", 503);
     lastError =
       upstream.status === 429
         ? new AiError("Limite de requêtes atteinte", 429)
         : upstream.status === 403
           ? new AiError("Modèle non inclus dans l'offre", 503)
           : new AiError("Le service de réponse est indisponible", 502);
-    // Seuls « limite atteinte » et « modèle hors offre » justifient d'essayer le modèle suivant
-    if (![403, 429].includes(upstream.status) || i === models.length - 1) break;
+    // Limite atteinte, modèle hors offre ou retiré, service saturé : on essaie le modèle suivant
+    if (![403, 404, 429, 500, 502, 503].includes(upstream.status) || i === models.length - 1) break;
   }
   throw lastError;
 }
 
-/** Transforme les événements `data: {...}` de Mistral en texte : on ne garde que `choices[0].delta.content`. */
+/** Transforme les événements `data: {...}` du fournisseur en texte : on ne garde que `choices[0].delta.content`. */
 function sseToText(): TransformStream<Uint8Array, Uint8Array> {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
